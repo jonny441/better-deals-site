@@ -760,10 +760,14 @@ async function liveSearch(text) {
   if (!DATA.live_search_ok) return null;
   try {
     const r = await fetch(`https://backflipp.wishabi.com/flipp/items/search?locale=en-us&postal_code=${DATA.zip}&q=${encodeURIComponent(text)}`);
-    const d = await r.json(); return (d.items || []).filter(a => a.current_price && (!a.valid_to || new Date(a.valid_to) >= today0()))
+    const d = await r.json();
+    const online = (d.ecom_items || []).filter(a => a.current_price && a.merchant).slice(0, 12).map(a => ({ kind: "ad", online: true, store: String(a.merchant).trim(), product: a.name, shelf: +a.current_price, off: 0, net: +a.current_price, pu: null,
+      img: a.image_url || "", flyer: "", ad: `$${(+a.current_price).toFixed(2)} online${a.original_price && +a.original_price > +a.current_price ? ` (was $${(+a.original_price).toFixed(2)})` : ""}`,
+      story: a.average_rating ? `★ ${(+a.average_rating).toFixed(1)} (${a.total_reviews || 0} reviews)` : "", v: "", req: [] }));
+    return online.concat((d.items || []).filter(a => a.current_price && (!a.valid_to || new Date(a.valid_to) >= today0()))
       .map(a => ({ kind: "ad", store: (a.merchant_name || "").trim(), product: a.name, shelf: +a.current_price, off: 0, net: +a.current_price, pu: null,
         img: a.clean_image_url || "", flyer: a.flyer_id ? `https://flipp.com/en-us/flyer/${a.flyer_id}?postal_code=${DATA.zip}` : "",
-        ad: [a.pre_price_text, "$" + (+a.current_price).toFixed(2), a.post_price_text].filter(Boolean).join(" "), story: a.sale_story || "", v: (a.valid_to || "").slice(0, 10), req: [] }));
+        ad: [a.pre_price_text, "$" + (+a.current_price).toFixed(2), a.post_price_text].filter(Boolean).join(" "), story: a.sale_story || "", v: (a.valid_to || "").slice(0, 10), req: [] })));
   } catch (e) { return null; }
 }
 function soldCard(text, liveId) {
@@ -779,8 +783,8 @@ async function fillLive(text, liveId) {
   if (!res) { el.textContent = ""; return; }
   if (!res.length) { el.textContent = "No weekly-ad deals on this right now near you."; return; }
   const ranked = res.map(o => ({ ...o, j: judge(o) })).filter(o => o.j.ok).sort((a, b) => a.j.eff - b.j.eff).slice(0, 6);
-  el.innerHTML = `<b>On sale in this week's ads near you:</b><div class="tiles" style="margin-top:6px">${ranked.map(o => `<div class="tile static">${o.img ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">` : '<div class="noimg"></div>'}
-    <div class="tt">${esc(o.product)}</div><div class="t1"><b>${esc(o.store)}</b></div><div class="tp">${fmt(o.j.eff)}</div><div class="ts adtxt">${esc(o.ad)}</div><div class="tb">${linksHtml(o)}</div></div>`).join("")}</div>`;
+  el.innerHTML = `<b>Prices right now — weekly ads near you and online stores:</b><div class="tiles" style="margin-top:6px">${ranked.map(o => `<div class="tile static">${o.img ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">` : '<div class="noimg"></div>'}
+    <div class="tt">${esc(o.product)}</div><div class="t1"><b>${esc(o.store)}</b> ${o.online ? '<span class="chip">online</span>' : '<span class="chip ok">weekly ad</span>'}</div><div class="tp">${fmt(o.j.eff)}</div><div class="ts adtxt">${esc(o.ad)}${o.story ? " · " + esc(o.story) : ""}</div><div class="tb">${linksHtml(o)}</div></div>`).join("")}</div>`;
 }
 
 /* ---------- My watchlist (anyone) ---------- */

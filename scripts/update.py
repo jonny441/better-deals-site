@@ -282,20 +282,29 @@ def first_image(d):
     return ""
 
 
+DEBUG_IMG = [0]
+
+
 def product_image(product, store, zip_code):
     """Store's own product picture for a regular-price item, from Flipp's online listings."""
     try:
         d = flipp_raw(product, zip_code)
     except Exception:
         return ""
-    words_ = [w for w in re.findall(r"[a-z]+", product.lower()) if len(w) > 2][:4]
-    pools = (d.get("ecom_items") or []) + (d.get("items") or [])
+    stop = {"pack", "count", "large", "with", "and", "the", "per", "sale", "regular"}
+    words_ = [w for w in re.findall(r"[a-z]+", product.lower()) if len(w) > 2 and w not in stop][:5]
+    pools = list(d.get("ecom_items") or []) + list(d.get("items") or [])
     def score(it):
-        name = (it.get("name") or "").lower()
-        m = (it.get("merchant") or it.get("merchant_name") or "").lower()
-        return (store.lower().split()[0] in m) * 3 + sum(w in name for w in words_)
+        name = str(it.get("name") or "").lower()
+        m = str(it.get("merchant") or it.get("merchant_name") or "").lower()
+        st = store.lower().replace("'", "").split()[0]
+        return (st in m.replace("'", "")) * 2 + sum(w in name for w in words_)
     best = sorted([it for it in pools if first_image(it)], key=score, reverse=True)
-    return first_image(best[0]) if best and score(best[0]) >= 2 else ""
+    if DEBUG_IMG[0] < 4:
+        DEBUG_IMG[0] += 1
+        print(f"img debug: {product!r} @ {store}: {len(pools)} results; top: {[(str(b.get('merchant') or b.get('merchant_name')), str(b.get('name'))[:40], score(b)) for b in best[:2]]}")
+    need = 2 if len(words_) >= 2 else 1
+    return first_image(best[0]) if best and score(best[0]) >= need else ""
 
 
 def flipp_search(term, zip_code):
