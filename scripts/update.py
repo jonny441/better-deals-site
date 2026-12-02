@@ -287,12 +287,12 @@ DEBUG_IMG = [0]
 
 def product_image(product, store, zip_code):
     """Store's own product picture for a regular-price item, from Flipp's online listings."""
+    stop = {"pack", "count", "large", "with", "and", "the", "per", "sale", "regular", "lb", "oz", "ct", "loads", "rolls", "mega"}
+    words_ = [w for w in re.findall(r"[a-z+&']+", product.lower()) if len(w) > 2 and w not in stop][:5]
     try:
-        d = flipp_raw(product, zip_code)
+        d = flipp_raw(" ".join(words_[:3]) or product, zip_code)
     except Exception:
         return ""
-    stop = {"pack", "count", "large", "with", "and", "the", "per", "sale", "regular"}
-    words_ = [w for w in re.findall(r"[a-z]+", product.lower()) if len(w) > 2 and w not in stop][:5]
     pools = list(d.get("ecom_items") or []) + list(d.get("items") or [])
     def score(it):
         name = str(it.get("name") or "").lower()
