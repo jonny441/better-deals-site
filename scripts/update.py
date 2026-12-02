@@ -496,7 +496,7 @@ def build(search_fn=flipp_search, pause=1.0):
         "memberships": stores_cfg.get("memberships", {}), "search": stores_cfg.get("search", {}),
         "items": out_items, "free": free_finds,
         "guide": load_json(DATA / "guide.json", {}),
-        "cards": load_json(DATA / "cards.json", {}), "everywhere": stores_cfg.get("everywhere", {}),
+        "cards": load_json(DATA / "cards.json", {}), "store_types": types, "everywhere": stores_cfg.get("everywhere", {}),
         "live_search_ok": live_ok,
         "catalog": sorted(catalog.values(), key=lambda c: c["n"].lower()),
         "coupons": sorted(coupons_all.values(), key=lambda c: c["product"].lower()),

@@ -78,6 +78,30 @@
     .help { font-size:12px } .side { display:none } .mobile-only { display:block } .desk-only { display:none }
     .memgrid { grid-template-columns:1fr } th, td { padding:4px 3px }
   }
+  header, .bar, .tabs, main, .help { max-width:1200px }
+  body.wide header, body.wide .bar, body.wide .tabs, body.wide main, body.wide .help { max-width:1500px }
+  body.tilesview main, body.tilesview .bar { max-width:1000px }
+  .tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+  .tile { display:flex; flex-direction:column; align-items:stretch; text-align:left; aspect-ratio:1/1; overflow:hidden; background:var(--card); color:var(--ink);
+    border:1px solid var(--line); border-radius:12px; padding:12px; font:inherit; cursor:pointer; gap:3px }
+  .tile.static { cursor:default; aspect-ratio:auto; min-height:260px } .tile.static img, .tile.static .noimg { height:150px } .tile:not(.static):hover { border-color:var(--accent); transform:translateY(-1px) }
+  .tile img, .tile .noimg { width:100%; height:42%; min-height:90px; object-fit:contain; background:#fff; border-radius:8px; flex:none }
+  .tile .noimg { background:repeating-linear-gradient(45deg,#8881,#8881 6px,transparent 6px,transparent 12px) }
+  .tile .tt { font-weight:650; font-size:15px; margin-top:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+  .tile > * { flex-shrink:0 } .tile .t1 { font-size:13px } .tile .tp { font-size:20px; font-weight:700 } .tile .ts { font-size:12px } .tile .tb { margin-top:auto; display:flex; flex-wrap:wrap; gap:4px }
+  a.btn, .btn.small { display:inline-block; padding:5px 11px; font-size:13px; text-decoration:none; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; cursor:pointer }
+  a.btn:hover, .btn.small:hover { border-color:var(--accent) }
+  .row .btn.small { margin:2px 0 }
+  #modal { position:fixed; inset:0; background:#000a; display:none; z-index:20; overflow:auto; padding:30px 12px }
+  #modal.open { display:block } #modal .sheet { max-width:900px; margin:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; position:relative }
+  #modal .close { float:right; margin:-4px -4px 8px 8px }
+  .calwrap.three { grid-template-columns:300px minmax(0,1fr) 230px }
+  .calwrap.three .bestside .bestgrid { grid-template-columns:1fr }
+  @media (max-width:1150px) { .calwrap.three { grid-template-columns:minmax(0,1fr) 220px } .calwrap.three .bestside { grid-column:1 / -1 } .calwrap.three .bestside .bestgrid { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)) } }
+  @media (max-width:900px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+  @media (max-width:560px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px } .tile { padding:8px; aspect-ratio:auto } .tile img, .tile .noimg { min-height:0; height:100px }
+    .tile .tt { font-size:13px } .tile .tp { font-size:16px } .tile .tb .chip:nth-child(n+3) { display:none } .tile.static img, .tile.static .noimg { height:110px } }
+  @media (max-width:760px) { .calwrap.three { grid-template-columns:1fr } }
 </style>
 </head>
 <body>
@@ -309,7 +333,8 @@ function renderPlan() {
     <li><b>Check “My memberships”</b> so the ranking only uses deals you can get.</li>
     <li>On each item, tap <b>How to get this price</b> (what to clip or scan) and <b>See the ad</b> to double-check.</li></ol>
     <div class="mute" style="margin-top:6px">Other tabs: <b>This week's deals</b> = your regular items ranked · <b>Where to buy</b> = ammo, tires, clothes, gear · <b>Sales calendar</b> = when to wait for a sale.</div></div>`;
-  $("#list").innerHTML = welcome + memCard() + html;
+  $("#list").innerHTML = welcome + `<div class="card mute" style="padding:8px 14px">Rankings use your memberships and cards — <a href="#" id="gocards">set them up</a>.</div>` + html;
+  if ($("#gocards")) $("#gocards").onclick = e => { e.preventDefault(); view = "rules"; store.set("bd_view", view); render(); };
   if ($("#hidewelcome")) $("#hidewelcome").onclick = () => { store.set("bd_welcome", "1"); renderPlan(); };
   bindMem(renderPlan);
   $("#mode").value = mode;
@@ -337,18 +362,14 @@ function renderPlan() {
         </table></div>`;
     }
     if (none.length) {
-      const guided = none.map(r => ({ r, cats: guideMatch(r.text) })).filter(x => x.cats.length);
-      for (const g of guided) out += `<div class="card"><div class="mute">For “${esc(g.r.text)}” — not a weekly-ad item:</div></div>` + g.cats.map(c => guideCard(c, true)).join("");
-      out += `<div class="card"><div class="name">Not in this week's ads</div><div class="mute">Search these yourself or ask Claude.</div>
-        <table>${none.map(r => `<tr><td>${esc(r.text)}</td><td><a target="_blank" rel="noopener" href="https://flipp.com/en-us/search/${encodeURIComponent(r.text)}?postal_code=${DATA.zip}">Flipp</a> ·
-        <a target="_blank" rel="noopener" href="https://www.walmart.com/search?q=${encodeURIComponent(r.text)}">Walmart</a> ·
-        <a target="_blank" rel="noopener" href="https://www.samsclub.com/s/${encodeURIComponent(r.text)}">Sam's</a></td></tr>`).join("")}</table></div>`;
+      none.forEach((r, k) => { out += soldCard(r.text, "live" + k); });
       text.push("Not in ads: " + none.map(r => r.text).join(", "));
     }
     out = `<div class="card"><div class="top"><span class="total">Real cost ${fmt(grand)}</span>
       <span class="mute">${order.length} store${order.length!==1?"s":""} · after coupons and rewards in the ads${none.length?` · ${none.length} not found`:""}</span></div>
       <div class="mute">Clip the coupons listed under each item before you go. Rewards (ExtraBucks, Register Rewards) come back for your next trip.</div></div>` + out;
     $("#planout").innerHTML = out;
+    none.forEach((r, k) => fillLive(r.text, "live" + k));
     $("#planout").dataset.text = `Plan (${DATA.updated})\n` + text.join("\n") + `\nTotal real cost ${fmt(grand)}`;
   };
   $("#go").onclick = run;
@@ -462,7 +483,7 @@ const HOW = {
   "mPerks": "Clip it in the Meijer app (mPerks) and enter your phone number at checkout.",
   "Target Circle": "Add the Circle offer in the Target app, then scan the app barcode at checkout.",
 };
-function howSteps(o) {
+function howStepsBase(o) {
   const out = [], t = ((o.note || "") + " " + (o.story || "") + " " + (o.ad || "")).toLowerCase();
   for (const r of o.req || []) if (HOW[r]) out.push(HOW[r]); else if (/^buy \d/.test(r)) out.push(`This price only counts when you ${r} in one purchase.`);
   if (/extrabucks/.test(t) && !(o.req || []).includes("ExtraCare")) out.push(HOW.ExtraCare);
@@ -550,7 +571,7 @@ function saleScore(e) {
     + (/black friday|cyber|prime day|prime big|biggest|tax holiday|21 days|memorial|labor day|july 4|after-christmas|year-end|clearance|classic|circle week|outlet/.test(t) ? 3 : 0)
     + (/\d+\s*[–-]\s*\d+% off|up to \d+%|\d+% off|% back/.test(t) ? 2 : 0);
 }
-function renderCalendar() {
+function renderCalendarBase() {
   const cal = G().calendar || [];
   const cats = [...new Set(cal.map(e => e.category))].sort(); cats.forEach(catColor);
   const off = +(store.get("bd_calmon") || 0), pick = store.get("bd_calcat") || "";
@@ -612,28 +633,249 @@ function renderCalendar() {
   });
 }
 
+
+/* =================== v3: cards, tiles, modal, watchlist, wider calendar =================== */
+const getSet = (key, def) => { try { const v = JSON.parse(store.get(key) || "null"); return Array.isArray(v) ? v : def; } catch (e) { return def; } };
+const myCards = () => getSet("bd_cards", (DATA.cards || {}).default_cards || []);
+const myPortals = () => getSet("bd_portals", (DATA.cards || {}).default_portals || []);
+function storeTypeOf(st) { const t = (DATA.store_types || {}); const s = (st || "").toLowerCase(); let k = Object.keys(t).filter(x => s.includes(x.toLowerCase())).sort((a, b) => b.length - a.length)[0]; return k ? t[k] : "other"; }
+function cardFor(st) {
+  const cards = ((DATA.cards || {}).cards || []).filter(c => myCards().includes(c.id));
+  const type = storeTypeOf(st), s = (st || "").toLowerCase(); let best = null;
+  for (const c of cards) {
+    let pct = c.base, note = "";
+    for (const r of c.rules || []) {
+      if ((r.stores && r.stores.some(x => s.includes(x.toLowerCase()))) || (r.types && r.types.includes(type))) { pct = r.pct; note = r.note || ""; break; }
+    }
+    if (c.id === "onepay" && /walmart/.test(s) && !(memList()["Walmart"] || {}).have) { pct = 3; note = "3% without Walmart+"; }
+    if (!best || pct > best.pct) best = { card: c, pct, note };
+  }
+  return best && best.pct > 0 ? best : null;
+}
+// override: membership + card ranking
+function judge(o) {
+  const m = memFor(o.store), chips = []; let ok = true;
+  if (m && m.required && !m.have) { ok = false; chips.push(["no", `needs ${m.name}`]); }
+  for (const r of o.req || []) {
+    if (CARD_REQ.includes(r)) {
+      if (m && !m.have) { if (m.free) chips.push(["warn", `free ${m.name} needed`]); else { ok = false; chips.push(["no", `needs ${m.name}`]); } }
+      else chips.push(["ok", m && m.name !== "none needed" ? `${m.name} ✓` : r]);
+    } else chips.push(["warn", r]);
+  }
+  const perk = m && m.have && m.perk_pct ? m.perk_pct / 100 : 0;
+  if (perk) chips.push(["ok", `${m.perk_pct}% back with ${m.name}`]);
+  const cf = o.kind === "coupon" ? null : cardFor(o.store);
+  const cardBack = cf ? (o.shelf || o.net || 0) * cf.pct / 100 : 0;
+  if (cf) chips.push(["ok", `Pay with ${cf.card.name}: ${cf.pct}% back`]);
+  const eff = Math.max(o.net * (1 - perk) - cardBack, 0);
+  return { ok, chips, card: cf, eff, effPu: o.pu != null && o.net ? o.pu * eff / o.net : (o.pu != null ? o.pu : null) };
+}
+function howSteps(o) {
+  const out = howStepsBase(o), cf = o.j && o.j.card;
+  if (cf) out.push(`Pay with your ${cf.card.name} (${cf.pct}% back${cf.note ? ", " + cf.note : ""}).`);
+  const portals = ((DATA.cards || {}).portals || []).filter(p => myPortals().includes(p.id));
+  const ib = portals.find(p => p.id === "ibotta"); if (ib && /kroger|walmart|target|dollar general|aldi|meijer/i.test(o.store || "")) out.push("Check Ibotta for an offer on this item before you shop.");
+  const fe = portals.find(p => p.id === "fetch"); if (fe) out.push("Scan the receipt in Fetch afterwards for points.");
+  return [...new Set(out)];
+}
+
+/* ---------- modal ---------- */
+function openModal(html) {
+  let m = document.getElementById("modal");
+  if (!m) { m = document.createElement("div"); m.id = "modal"; document.body.appendChild(m);
+    m.onclick = e => { if (e.target === m) closeModal(); }; document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); }); }
+  m.innerHTML = `<div class="sheet"><button class="btn close" aria-label="Close">✕ Close</button>${html}</div>`;
+  m.querySelector(".close").onclick = closeModal; m.classList.add("open"); document.body.style.overflow = "hidden";
+}
+function closeModal() { const m = document.getElementById("modal"); if (m) { m.classList.remove("open"); document.body.style.overflow = ""; } }
+
+/* ---------- this week's deals as square tiles ---------- */
+let TILE_DETAIL = {};
+function itemDetailHtml(i, ranked, top) {
+  return `<div class="top"><div><span class="name" style="font-size:20px">${esc(i.name)}</span> <span class="cat">${esc(i.category)}</span></div><div>${top ? starsHtml(top.ratio) : ""}</div></div>
+    ${top ? `<div style="margin-top:8px"><span class="rank">#1 for you:</span> <b>${esc(top.store)}</b> — <b>${fmt(top.j.eff)}</b>${top.pu != null ? ` · ${pu(top.j.effPu, i.unit)}` : ""}</div>
+    <div style="margin-top:6px">${prodCell(top, howHtml(top))}</div>` : ""}
+    ${couponsHtml(i.coupons, "Coupons to clip (amount off)")}
+    <div class="mute" style="margin-top:6px">${i.target ? `Target ${pu(i.target, i.unit)}` : ""}${i.low_90d ? ` · 90-day low ${pu(i.low_90d, i.unit)}` : ""} ${spark(i.history)}</div>
+    <h3 style="margin:14px 0 4px;font-size:15px">All ${ranked.length} options, cheapest for you first</h3><table>
+    <tr><th>#</th><th>Store & product</th><th class="num">You pay</th><th class="num">Per unit</th><th></th></tr>
+    ${ranked.map(o => `<tr><td class="rank">${o.rank ?? "—"}</td><td><b>${esc(o.store)}</b>${prodCell(o, howHtml(o))}</td>
+      <td class="num">${fmt(o.shelf)}${o.off ? `<div class="mute">−${fmt(o.off)}</div>` : ""}<div><b>${fmt(o.j.eff)}</b></div></td>
+      <td class="num">${o.pu != null ? pu(o.j.effPu, o.unit) : "—"}</td><td>${starsHtml(o.ratio)}</td></tr>`).join("")}</table>`;
+}
+function tile(id, img, title, line1, price, sub, badges) {
+  return `<button class="tile" data-tile="${esc(id)}">${img ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(img)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="noimg"></div>`}
+    <div class="tt">${esc(title)}</div><div class="t1">${line1}</div><div class="tp">${price}</div><div class="ts">${sub || ""}</div><div class="tb">${badges || ""}</div></button>`;
+}
+function bindTiles() { document.querySelectorAll("[data-tile]").forEach(b => b.onclick = () => { const h = TILE_DETAIL[b.dataset.tile]; if (h) openModal(h()); }); }
+function renderItems(q, stype, cat) {
+  TILE_DETAIL = {};
+  let rows = DATA.items.filter(i => (cat === "all" || i.category === cat) && (!q || JSON.stringify(i).toLowerCase().includes(q))).map(i => {
+    const opts = [...i.offers.map(o => normOffer(o, i.unit)), ...(i.regular || []).map(r => normRegular(r, i))].filter(o => !stype || o.type === stype || o.kind === "regular");
+    const ranked = rankOptions(opts, i.baseline ? i.baseline.per_unit : null);
+    return { i, ranked, top: ranked.find(x => x.rank === 1) };
+  });
+  if ($("#sort").value === "name") rows.sort((a, b) => a.i.name.localeCompare(b.i.name));
+  else rows.sort((a, b) => ((a.top && a.top.ratio) ?? 9) - ((b.top && b.top.ratio) ?? 9));
+  return `<div class="tiles">${rows.map(({ i, ranked, top }, n) => {
+    const id = "it" + n; TILE_DETAIL[id] = () => itemDetailHtml(i, ranked, top);
+    const pct = top && top.ratio != null ? Math.round((1 - top.ratio) * 100) : null;
+    return tile(id, top && top.img, i.name, top ? `<b>${esc(top.store)}</b>` : "No price this week",
+      top ? `${fmt(top.j.eff)}${top.pu != null ? ` <span class="mute">· ${pu(top.j.effPu, i.unit)}</span>` : ""}` : "",
+      pct != null ? `${starsHtml(top.ratio)} <span class="mute">${pct >= 0 ? pct + "% under" : -pct + "% over"} regular</span>` : "",
+      `${top && top.kind === "ad" && top.v ? `<span class="chip warn">ends ${esc(top.v.slice(5))}</span>` : ""}${i.coupons && i.coupons.length ? `<span class="chip ok">${i.coupons.length} coupon${i.coupons.length > 1 ? "s" : ""}</span>` : ""}${i.at_90d_low ? '<span class="chip ok">90-day low</span>' : ""}<span class="chip">${ranked.length} options</span>`);
+  }).join("")}</div>`;
+}
+function renderFree(q, stype) {
+  TILE_DETAIL = {};
+  const free = DATA.free.filter(f => (!stype || f.store_type === stype) && (!q || JSON.stringify(f).toLowerCase().includes(q)))
+    .map(f => ({ kind: "ad", store: f.store, product: f.product, shelf: f.shelf, off: (f.printed_off || 0) + (f.reward_back || 0), net: f.net,
+      note: f.note, v: f.valid_to, req: f.req || [], img: f.img || f.image || "", flyer: f.flyer || "", ad: f.ad || "", pu: null }))
+    .map(o => ({ ...o, j: judge(o) })).filter(o => o.j.ok);
+  const coupons = (DATA.coupons || []).filter(c => !q || JSON.stringify(c).toLowerCase().includes(q));
+  return `<div class="card"><div class="name">Free or almost free (${free.length})</div><div class="mute">$1 or less after coupons and rewards. Tap one for the steps.</div></div>
+    <div class="tiles">${free.map((f, n) => { const id = "fr" + n; TILE_DETAIL[id] = () => `<div class="name" style="font-size:20px">${esc(f.product)}</div><div class="mute">${esc(f.store)}</div><div style="margin-top:8px">${prodCell(f, howHtml(f))}</div>`;
+      return tile(id, f.img, f.product, `<b>${esc(f.store)}</b>`, `${fmt(f.net)} <span class="mute">after −${fmt(f.off)}</span>`, `<span class="mute">shelf ${fmt(f.shelf)}</span>`, f.v ? `<span class="chip warn">ends ${esc(f.v.slice(5))}</span>` : ""); }).join("")}</div>
+    ${coupons.length ? `<div class="card"><div class="name">Coupons to clip this week (${coupons.length})</div><div class="mute">Amounts off — clip in the store's app.</div></div>
+    <div class="tiles">${coupons.map((c, n) => { const id = "cp" + n; const o = { ...c, kind: "coupon", net: 0, pu: null, v: c.valid_to, j: { chips: [] } };
+      TILE_DETAIL[id] = () => `<div class="name" style="font-size:20px">${esc(c.product)}</div><div style="margin-top:8px">${prodCell(o, howHtml(o))}</div>`;
+      return tile(id, c.img, c.product, `<b>${esc(c.store)}</b>`, esc(c.ad), "", c.valid_to ? `<span class="chip warn">ends ${esc(c.valid_to.slice(5))}</span>` : ""); }).join("")}</div>` : ""}`;
+}
+
+/* ---------- "where it's sold" for anything ---------- */
+function everywhereButtons(text) {
+  const ev = DATA.everywhere || {}, cats = guideMatch(text);
+  const stores = [...new Set([...cats.flatMap(c => ev[c.name] || []), ...(ev.all || [])])];
+  return stores.map(st => `<a class="btn small" target="_blank" rel="noopener" href="${esc(searchUrl(st, text))}">${esc(st)}</a>`).join("");
+}
+async function liveSearch(text) {
+  if (!DATA.live_search_ok) return null;
+  try {
+    const r = await fetch(`https://backflipp.wishabi.com/flipp/items/search?locale=en-us&postal_code=${DATA.zip}&q=${encodeURIComponent(text)}`);
+    const d = await r.json(); return (d.items || []).filter(a => a.current_price && (!a.valid_to || new Date(a.valid_to) >= today0()))
+      .map(a => ({ kind: "ad", store: (a.merchant_name || "").trim(), product: a.name, shelf: +a.current_price, off: 0, net: +a.current_price, pu: null,
+        img: a.clean_image_url || "", flyer: a.flyer_id ? `https://flipp.com/en-us/flyer/${a.flyer_id}?postal_code=${DATA.zip}` : "",
+        ad: [a.pre_price_text, "$" + (+a.current_price).toFixed(2), a.post_price_text].filter(Boolean).join(" "), story: a.sale_story || "", v: (a.valid_to || "").slice(0, 10), req: [] }));
+  } catch (e) { return null; }
+}
+function soldCard(text, liveId) {
+  const cats = guideMatch(text);
+  return `<div class="card"><div class="top"><span class="name">“${esc(text)}” — where it's sold</span></div>
+    <div class="mute">Search it at:</div><div class="row">${everywhereButtons(text)}</div>
+    <div id="${liveId}" class="mute" style="margin-top:6px">${DATA.live_search_ok ? "Checking this week's ads near you…" : ""}</div>
+    ${cats.map(c => guideCard(c, true)).join("")}</div>`;
+}
+async function fillLive(text, liveId) {
+  const el = document.getElementById(liveId); if (!el || !DATA.live_search_ok) return;
+  const res = await liveSearch(text);
+  if (!res) { el.textContent = ""; return; }
+  if (!res.length) { el.textContent = "No weekly-ad deals on this right now near you."; return; }
+  const ranked = res.map(o => ({ ...o, j: judge(o) })).filter(o => o.j.ok).sort((a, b) => a.j.eff - b.j.eff).slice(0, 6);
+  el.innerHTML = `<b>On sale in this week's ads near you:</b><div class="tiles" style="margin-top:6px">${ranked.map(o => `<div class="tile static">${o.img ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">` : '<div class="noimg"></div>'}
+    <div class="tt">${esc(o.product)}</div><div class="t1"><b>${esc(o.store)}</b></div><div class="tp">${fmt(o.j.eff)}</div><div class="ts adtxt">${esc(o.ad)}</div><div class="tb">${linksHtml(o)}</div></div>`).join("")}</div>`;
+}
+
+/* ---------- My watchlist (anyone) ---------- */
+const getWatch = () => getSet("bd_watch", []);
+const setWatch = l => store.set("bd_watch", JSON.stringify(l));
+function nextBigSales(n) {
+  return (G().calendar || []).filter(e => e.start && saleScore(e) >= 5).map(e => ({ ...e, d: eventDates(e) })).sort((a, b) => a.d.days - b.d.days).slice(0, n);
+}
+function bestTimes(name, n) {
+  const cats = guideMatch(name), w = words(name).filter(x => x.length > 3);
+  let evs = [...new Map(cats.flatMap(c => eventsFor(c)).map(e => [e.event, e])).values()].filter(e => e.d && e.d.days <= 200);
+  const fam = cats.map(c => c.name.split(/[ ,(&]/)[0].toLowerCase());
+  const all = (G().calendar || []).filter(e => e.start).map(e => ({ ...e, d: eventDates(e) })).filter(e => e.d.days <= 200);
+  const direct = all.filter(e => w.some(x => eventText(e).includes(x)));
+  const related = all.filter(e => fam.some(f => e.category.toLowerCase().startsWith(f)) || (e.category === "General" && saleScore(e) >= 5));
+  const pickFrom = direct.length ? direct : related;
+  const out = pickFrom.sort((a, b) => a.d.days - b.d.days);
+  return (out.length ? out : nextBigSales(n)).slice(0, n);
+}
+function renderWatch() {
+  const list = getWatch();
+  $("#list").innerHTML = `<div class="card"><div class="name">My watchlist</div>
+    <div class="mute">Add anything you want to buy (a TV, boots, a dash cam…). For each one you'll see deals in this week's ads, where it's sold, and the best time to buy. Your list stays on this device only.</div>
+    <div class="row"><input id="wname" placeholder="What do you want to buy?"><input id="wtarget" placeholder="Target price (optional)" inputmode="decimal" style="max-width:200px;min-width:120px"><button class="btn primary" id="wadd">Add</button></div></div>
+    ${list.length ? "" : `<div class="card mute">Nothing yet. Try “air fryer”, “winter boots” or “AirPods”.</div>`}
+    <div class="tiles">${list.map((w, n) => {
+      const cats = guideMatch(w.name), cands = candidatesFor(w.name).cands.filter(c => c.kind === "ad").map(c => ({ ...c, j: judge(c) })).filter(c => c.j.ok).sort((a, b) => a.j.eff - b.j.eff);
+      const best = cands[0], hit = best && w.target && best.j.eff <= w.target;
+      const ev = bestTimes(w.name, 1)[0];
+      return `<div class="tile static">${best && best.img ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(best.img)}" alt="">` : '<div class="noimg"></div>'}
+        <div class="tt">${esc(w.name)}</div>
+        <div class="t1">${w.target ? `Target ${fmt(w.target)}` : "No target set"}</div>
+        <div class="tp">${best ? `${fmt(best.j.eff)} <span class="mute" style="font-size:13px">at ${esc(best.store)}</span>` : '<span class="mute" style="font-size:14px">Not in this week\'s ads</span>'}</div>
+        <div class="ts">${hit ? '<span class="chip ok">At or under your target — buy now</span>' : ev ? `Best time: <b>${esc(ev.event)}</b> ${whenLabel(ev.d)}` : ""}</div>
+        <div class="tb"><button class="btn small" data-wopen="${n}">Details</button><button class="btn small" data-wdel="${n}">Remove</button></div></div>`;
+    }).join("")}</div>`;
+  const add = () => { const name = $("#wname").value.trim(); if (!name) return; const t = parseFloat($("#wtarget").value.replace(/[$,]/g, ""));
+    setWatch([...getWatch(), { name, target: isFinite(t) ? t : null }]); renderWatch(); };
+  $("#wadd").onclick = add; $("#wname").onkeydown = e => { if (e.key === "Enter") add(); };
+  document.querySelectorAll("[data-wdel]").forEach(b => b.onclick = () => { const l = getWatch(); l.splice(+b.dataset.wdel, 1); setWatch(l); renderWatch(); });
+  document.querySelectorAll("[data-wopen]").forEach(b => b.onclick = () => {
+    const w = getWatch()[+b.dataset.wopen], cats = guideMatch(w.name);
+    const cands = candidatesFor(w.name).cands.filter(c => c.kind === "ad").map(c => ({ ...c, j: judge(c) })).filter(c => c.j.ok).sort((a, b) => a.j.eff - b.j.eff).slice(0, 8);
+    const evs = bestTimes(w.name, 4);
+    openModal(`<div class="name" style="font-size:20px">${esc(w.name)}</div>${w.target ? `<div class="mute">Your target ${fmt(w.target)}</div>` : ""}
+      <h3 style="font-size:15px;margin:12px 0 4px">Deals in this week's ads</h3>${cands.length ? cands.map(c => `<div style="margin-top:8px"><b>${esc(c.store)}</b> — ${fmt(c.j.eff)}${prodCell(c, howHtml(c))}</div>`).join("") : '<div class="mute">None in the ads we track this week.</div>'}
+      <div id="wlive" class="mute"></div>
+      <h3 style="font-size:15px;margin:12px 0 4px">Best time to buy</h3><table>${evs.map(e => `<tr><td><b>${esc(e.event)}</b><div class="mute">${esc(e.stores)}</div><div>${esc(e.best_for)}</div></td><td>${whenLabel(e.d)}</td></tr>`).join("")}</table>
+      <h3 style="font-size:15px;margin:12px 0 4px">Where it's sold</h3><div class="row">${everywhereButtons(w.name)}</div>${cats.map(c => guideCard(c, true)).join("")}`);
+    if (DATA.live_search_ok) { document.getElementById("wlive").id = "wlive1"; fillLive(w.name, "wlive1"); }
+  });
+}
+
+/* ---------- my cards, cash-back sites, memberships, store rules ---------- */
+function renderRules() {
+  const C = DATA.cards || {}, mc = myCards(), mp = myPortals();
+  const box = (id, name, sub, on, attr) => `<label class="memitem"><input type="checkbox" ${attr}="${esc(id)}" ${on ? "checked" : ""}><span><div>${esc(name)}</div><div class="sub2">${esc(sub)}</div></span></label>`;
+  $("#list").innerHTML = `
+    <div class="card"><div class="name">My credit cards</div><div class="mute">Tick the cards you have. Every price then shows the best card to pay with, and the cash back is counted in “#1 for you”. Rates change — confirm in your card's app.</div>
+      <div class="memgrid" style="margin-top:10px">${(C.cards || []).map(c => box(c.id, c.name, c.note, mc.includes(c.id), "data-card")).join("")}</div></div>
+    <div class="card"><div class="name">Cash-back sites & apps</div><div class="mute">Tick the ones you use; “How to get this price” will remind you.</div>
+      <div class="memgrid" style="margin-top:10px">${(C.portals || []).map(p => box(p.id, p.name, p.where + " · " + p.how, mp.includes(p.id), "data-portal")).join("")}</div></div>
+    ${memCard(true)}
+    <div class="card"><div class="name">How coupons work at each store</div></div>
+    <div class="tiles">${(G().store_rules || []).map(x => `<div class="tile static" style="text-align:left"><div class="tt">${esc(x.store)}</div>
+      <div class="ts"><b>Goal:</b> ${esc(x.goal)}</div><div class="ts"><b>Counts:</b> ${esc(x.counts)}</div><div class="ts"><b>Stacking:</b> ${esc(x.stack)}</div><div class="ts"><b>Watch out:</b> ${esc(x.watch)}</div></div>`).join("")}</div>`;
+  const toggle = (attr, key, getter) => document.querySelectorAll(`[${attr}]`).forEach(cb => cb.onchange = () => {
+    const s = new Set(getter()); cb.checked ? s.add(cb.getAttribute(attr)) : s.delete(cb.getAttribute(attr)); store.set(key, JSON.stringify([...s])); });
+  toggle("data-card", "bd_cards", myCards); toggle("data-portal", "bd_portals", myPortals); bindMem(renderRules);
+}
+
+/* ---------- calendar: best sales | calendar | categories ---------- */
+function renderCalendar() {
+  renderCalendarBase();
+  const wrap = document.querySelector(".calwrap"); if (!wrap) return;
+  const main = wrap.firstElementChild, bestCard = main.firstElementChild;
+  bestCard.classList.add("bestside"); wrap.insertBefore(bestCard, main); wrap.classList.add("three");
+}
+
 const HELP = {
-  plan: "Type your shopping list. You get the cheapest store for each item — counting coupons, rewards and your memberships — with pictures, the ad and links.",
-  deals: "Every item you buy regularly, with this week's #1 option for you and all other stores ranked. Tap “How to get this price” for the steps.",
+  plan: "Type your shopping list. You get the cheapest store for each item — counting coupons, rewards, your memberships and your cards — with pictures, the ad and links.",
+  deals: "Everyday items ranked for you. Tap a square for every store, coupons and how to get the price.",
+  watch: "Add things you want to buy. See deals now, where they're sold and the best time to buy.",
   where: "For things that aren't in weekly ads (ammo, tires, clothes, gear): the best stores, the next sale and rebates — with how to claim them.",
-  calendar: "The best sales of the month first, then the full calendar. Switch months with Prev / Next and pick a category to filter.",
-  bigbuys: "Your one-time buys with target prices and the next sale to wait for.",
-  free: "Things that come out free or almost free after coupons and rewards this week.",
-  rules: "How coupons and rewards work at each store, and your memberships.",
+  calendar: "Best sales of the month on the left, the calendar in the middle, categories on the right. Switch months with Prev / Next.",
+  free: "Free or almost free after coupons and rewards this week, plus coupons to clip.",
+  rules: "Tick your credit cards, cash-back apps and store memberships — every ranking uses them.",
 };
 function render() {
   if (!DATA) return;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.c === view));
   $("#help").textContent = HELP[view] || "";
-  const special = { plan: renderPlan, where: renderWhere, calendar: renderCalendar, bigbuys: renderBigBuys, rules: renderRules };
+  const special = { plan: renderPlan, where: renderWhere, calendar: renderCalendar, watch: renderWatch, rules: renderRules };
+  document.body.classList.toggle("wide", view === "calendar");
+  document.body.classList.toggle("tilesview", view === "deals" || view === "free");
   $("#filters").style.display = special[view] ? "none" : "flex";
   $("#cat").style.display = view === "deals" ? "" : "none";
   $("#sort").style.display = view === "deals" ? "" : "none";
   if (special[view]) return special[view]();
   const q = $("#q").value.trim().toLowerCase(), stype = $("#stype").value;
-  const html = view === "free" ? renderFree(q, stype, true) : renderItems(q, stype, $("#cat").value);
-  $("#list").innerHTML = (view === "deals" ? memCard() : "") + (html || `<div class="card mute">Nothing matches.</div>`);
-  bindMem(render);
+  const html = view === "free" ? renderFree(q, stype) : renderItems(q, stype, $("#cat").value);
+  $("#list").innerHTML = html || `<div class="card mute">Nothing matches.</div>`;
+  bindTiles();
 }
 
 fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
@@ -641,10 +883,10 @@ fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
   $("#updated").textContent = `Updated ${d.updated} · ZIP ${d.zip} · ${d.items.length} items tracked · ${(d.catalog||[]).length} ad items this week` + (d.errors?.length ? ` · ${d.errors.length} search errors` : "");
   const cats = [...new Set(d.items.map(i => i.category))];
   $("#cat").innerHTML += cats.map(c => `<option>${esc(c)}</option>`).join("");
-  const tabs = [["plan","Shopping list"],["deals","This week's deals"],["where","Where to buy"],["calendar","Sales calendar"],["bigbuys","Big buys"],["free","Free stuff"],["rules","Rules & memberships"]];
+  const tabs = [["plan","Shopping list"],["deals","This week's deals"],["watch","My watchlist"],["where","Where to buy"],["calendar","Sales calendar"],["free","Free stuff"],["rules","My cards & memberships"]];
   $("#tabs").innerHTML = tabs.map(([c,l]) => `<button class="tab" data-c="${esc(c)}">${esc(l)}</button>`).join("");
   $("#tabs").onclick = e => { if (!e.target.dataset.c) return; view = e.target.dataset.c; store.set("bd_view", view); render(); window.scrollTo(0, 0); };
-  view = store.get("bd_view") || "plan";
+  view = store.get("bd_view") || "plan"; if (!["plan","deals","watch","where","calendar","free","rules"].includes(view)) view = "plan";
   const types = new Set(); d.items.forEach(i => i.offers.forEach(o => types.add(o.store_type))); d.free.forEach(f => types.add(f.store_type));
   $("#stype").innerHTML += [...types].sort().map(t => `<option>${esc(t)}</option>`).join("");
   render();
