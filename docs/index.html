@@ -20,7 +20,8 @@
   .tab.on { background:var(--accent); color:#fff; border-color:var(--accent) }
   .bar { display:flex; flex-wrap:wrap; gap:8px; padding-top:6px; padding-bottom:6px }
   input, select, textarea, button.btn { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink) }
-  input { flex:1; min-width:180px }
+  input[type=text], input:not([type]) { flex:1; min-width:180px }
+  input[type=checkbox] { width:18px; height:18px; margin:0; padding:0; flex:none; accent-color:var(--accent); cursor:pointer }
   textarea { width:100%; min-height:150px; resize:vertical }
   button.btn { cursor:pointer } button.primary { background:var(--accent); color:#fff; border-color:var(--accent) }
   main { padding-top:6px; padding-bottom:40px; display:grid; gap:10px }
@@ -57,15 +58,35 @@
   .legend i, i.dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:middle }
   .help { color:var(--mute); font-size:13px; max-width:1000px; margin:auto; padding:0 16px 4px }
   @media (max-width:600px) { .day { min-height:54px } .ev { font-size:0; height:6px } .thumb { width:44px; height:44px } }
+  .topbar { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding-bottom:4px }
+  .tab { font-weight:600 } .tab:hover { border-color:var(--accent) }
+  .memgroup { margin-top:10px } .memgroup h4 { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute) }
+  .memgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px }
+  .memitem { display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; cursor:pointer }
+  .memitem:hover { border-color:var(--accent) } .memitem .sub2 { font-size:12px; color:var(--mute) }
+  .welcome { border-color:var(--accent) } .welcome ol { margin:6px 0 0 18px; padding:0 } .welcome li { margin:3px 0 }
+  .calwrap { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:10px; align-items:start }
+  .side .catbtn { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; padding:7px 9px; margin-top:4px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:13px; cursor:pointer }
+  .side .catbtn.on { border-color:var(--accent); outline:1px solid var(--accent) } .side .catbtn .n { color:var(--mute); font-size:12px }
+  .bestgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; margin-top:8px }
+  .best1 { border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:8px; padding:8px 10px }
+  .best1 .t { font-weight:650 } .best1 .s { font-size:12px; color:var(--mute) }
+  @media (max-width:760px) { .calwrap { grid-template-columns:1fr } }
+  .side .catbtn.zero { opacity:.45 } .mobile-only { display:none }
+  @media (max-width:760px) {
+    .topbar { position:static } .tabs { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none } .tab { flex:none }
+    .help { font-size:12px } .side { display:none } .mobile-only { display:block } .desk-only { display:none }
+    .memgrid { grid-template-columns:1fr } th, td { padding:4px 3px }
+  }
 </style>
 </head>
 <body>
-<header>
+<div class="topbar"><header>
   <h1>Better Deals</h1>
   <div class="sub" id="updated">Loading…</div>
 </header>
 <div class="tabs" id="tabs"></div>
-<div class="help" id="help"></div>
+<div class="help" id="help"></div></div>
 <div class="bar" id="filters">
   <input id="q" placeholder="Search an item, brand or store…">
   <select id="cat"><option value="all">All categories</option></select>
@@ -156,11 +177,15 @@ function prodCell(o, extra) {
     <div>${chipHtml(o.j ? o.j.chips : [])}${o.v ? `<span class="chip warn">ends ${esc(o.v)}</span>` : ""}</div>
     <div class="mute">${linksHtml(o)}</div>${extra || ""}</div></div>`;
 }
-function memCard() {
-  const m = memList();
-  return `<div class="card"><details><summary><b>My memberships</b> <span class="mute">— “#1 for you” and the stars use these</span></summary><div class="row">
-    ${Object.entries(m).filter(([k, v]) => v.name !== "none needed").map(([k, v]) => `<label class="mute"><input type="checkbox" data-mem="${esc(k)}" ${v.have ? "checked" : ""}> ${esc(v.name)}${v.free ? " (free)" : ""}${v.perk_pct ? ` · ${v.perk_pct}% back` : ""}</label>`).join(" ")}
-    </div><div class="mute">★★★★★ = 40%+ under the regular price · ★★★ = about the regular price · ★ = 20%+ over it. Prices come from this week's ads; tap “See the ad” to check.</div></details></div>`;
+function memCard(open) {
+  const m = Object.entries(memList()).filter(([k, v]) => v.name !== "none needed");
+  const item = ([k, v]) => `<label class="memitem"><input type="checkbox" data-mem="${esc(k)}" ${v.have ? "checked" : ""}>
+    <span><div>${esc(v.name)}</div><div class="sub2">${esc(v.perk || (v.required ? "Needed to shop there" : ""))}${v.perk_pct ? ` · ${v.perk_pct}% back` : ""}</div></span></label>`;
+  const groups = [["Paid memberships", m.filter(([k, v]) => !v.free)], ["Free store cards & apps", m.filter(([k, v]) => v.free)]];
+  const have = m.filter(([k, v]) => v.have).length;
+  return `<div class="card"><details ${open ? "open" : ""}><summary><b>My memberships</b> <span class="mute">— ${have} on · tick the ones you have; rankings and stars update</span></summary>
+    ${groups.map(([t, list]) => list.length ? `<div class="memgroup"><h4>${t}</h4><div class="memgrid">${list.map(item).join("")}</div></div>` : "").join("")}
+    <div class="mute" style="margin-top:8px">★★★★★ 40%+ under the regular price · ★★★★ 20–40% under · ★★★ about regular · ★★ up to 20% over · ★ more than 20% over.</div></details></div>`;
 }
 function bindMem(rerender) {
   document.querySelectorAll("[data-mem]").forEach(cb => cb.onchange = () => {
@@ -279,7 +304,13 @@ function renderPlan() {
       <button class="btn primary" id="go">Find best prices</button>
       <button class="btn" id="copy">Copy plan</button>
     </div></div><div id="planout" style="display:grid;gap:10px"></div>`;
-  $("#list").innerHTML = memCard() + html;
+  const welcome = store.get("bd_welcome") ? "" : `<div class="card welcome"><div class="top"><span class="name">New here? Three steps</span><button class="btn" id="hidewelcome">Got it</button></div>
+    <ol><li><b>Type your shopping list</b> below, one item per line, and tap <b>Find best prices</b>.</li>
+    <li><b>Check “My memberships”</b> so the ranking only uses deals you can get.</li>
+    <li>On each item, tap <b>How to get this price</b> (what to clip or scan) and <b>See the ad</b> to double-check.</li></ol>
+    <div class="mute" style="margin-top:6px">Other tabs: <b>This week's deals</b> = your regular items ranked · <b>Where to buy</b> = ammo, tires, clothes, gear · <b>Sales calendar</b> = when to wait for a sale.</div></div>`;
+  $("#list").innerHTML = welcome + memCard() + html;
+  if ($("#hidewelcome")) $("#hidewelcome").onclick = () => { store.set("bd_welcome", "1"); renderPlan(); };
   bindMem(renderPlan);
   $("#mode").value = mode;
   const run = () => {
@@ -359,7 +390,7 @@ function activeRebates(cat) {
 function whenLabel(d) {
   if (!d) return "";
   if (d.active) { const left = dayDiff(d.e); return `<span class="pill BUY">on now · ends ${fmtDate(d.e)}${left <= 7 ? ` (${left}d left)` : ""}</span>`; }
-  return `<span class="pill ${d.days <= 30 ? "ok" : "none"}">in ${d.days} days · ${fmtDate(d.s)}</span>`;
+  return `<span class="pill ${d.days <= 30 ? "ok" : "none"}">${d.days === 1 ? "tomorrow" : `in ${d.days} days`} · ${fmtDate(d.s)}</span>`;
 }
 const link = (name, url) => url ? `<a target="_blank" rel="noopener" href="${esc(url)}">${esc(name)}</a>` : esc(name);
 
@@ -512,50 +543,70 @@ function occursOn(e, day) { // day = Date at 00:00
   if (en < s) { if (day >= s) en = new Date(y + 1, em - 1, ed); else s = new Date(y - 1, sm - 1, sd); }
   return day >= s && day <= en;
 }
+function spanDays(e) { const d = eventDates(e); return d ? Math.round((d.e - d.s) / 864e5) + 1 : 0; }
+function saleScore(e) {
+  const t = (e.event + " " + e.best_for).toLowerCase();
+  return (e.general ? 0 : 2)
+    + (/black friday|cyber|prime day|prime big|biggest|tax holiday|21 days|memorial|labor day|july 4|after-christmas|year-end|clearance|classic|circle week|outlet/.test(t) ? 3 : 0)
+    + (/\d+\s*[–-]\s*\d+% off|up to \d+%|\d+% off|% back/.test(t) ? 2 : 0);
+}
 function renderCalendar() {
   const cal = G().calendar || [];
-  const cats = [...new Set(cal.map(e => e.category))].sort();
-  cats.forEach(catColor);
-  let off = +(store.get("bd_calmon") || 0); const pick = store.get("bd_calcat") || "";
-  const base = new Date(); const first = new Date(base.getFullYear(), base.getMonth() + off, 1);
-  const mName = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const evs = cal.filter(e => e.start && (!pick || e.category === pick));
-  const weekly = cal.filter(e => !e.start && (!pick || e.category === pick));
+  const cats = [...new Set(cal.map(e => e.category))].sort(); cats.forEach(catColor);
+  const off = +(store.get("bd_calmon") || 0), pick = store.get("bd_calcat") || "";
+  const base = new Date(), first = new Date(base.getFullYear(), base.getMonth() + off, 1);
   const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const mShort = first.toLocaleDateString("en-US", { month: "long" }), mName = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const inMonth = e => { for (let d = 1; d <= days; d++) if (occursOn(e, new Date(first.getFullYear(), first.getMonth(), d))) return true; return false; };
+  const monthAll = cal.filter(e => e.start && inMonth(e));
+  const evs = monthAll.filter(e => !pick || e.category === pick);
+  const weekly = cal.filter(e => !e.start && (!pick || e.category === pick));
+  const best = [...evs].sort((x, y) => saleScore(y) - saleScore(x) || (eventDates(x).days - eventDates(y).days)).slice(0, 6).map(e => ({ ...e, d: eventDates(e) }));
   const t0 = today0();
   let cells = "";
   for (let i = 0; i < first.getDay(); i++) cells += `<div class="day empty"></div>`;
   for (let d = 1; d <= days; d++) {
-    const day = new Date(first.getFullYear(), first.getMonth(), d);
-    const on = evs.filter(e => occursOn(e, day));
-    const starts = on.filter(e => { const prev = new Date(day); prev.setDate(d - 1); return !occursOn(e, prev) || d === 1; });
+    const day = new Date(first.getFullYear(), first.getMonth(), d), prev = new Date(first.getFullYear(), first.getMonth(), d - 1);
+    const on = evs.filter(e => spanDays(e) <= 21 && occursOn(e, day)).sort((x, y) => spanDays(x) - spanDays(y));
     cells += `<div class="day ${+day === +t0 ? "today" : ""}" data-day="${d}"><div class="dnum">${d}</div>
-      ${on.slice(0, 4).map(e => `<div class="ev" style="background:${catColor(e.category)}" title="${esc(e.event)} — ${esc(e.best_for)}">${starts.includes(e) ? esc(e.event) : "&nbsp;"}</div>`).join("")}
-      ${on.length > 4 ? `<div class="mute" style="font-size:10px">+${on.length - 4} more</div>` : ""}</div>`;
+      ${on.slice(0, 3).map(e => `<div class="ev" style="background:${catColor(e.category)}" title="${esc(e.event)}">${(d === 1 || !occursOn(e, prev)) ? esc(e.event) : "&nbsp;"}</div>`).join("")}
+      ${on.length > 3 ? `<div class="mute" style="font-size:10px">+${on.length - 3}</div>` : ""}</div>`;
   }
-  const monthEvents = evs.filter(e => { for (let d = 1; d <= days; d++) if (occursOn(e, new Date(first.getFullYear(), first.getMonth(), d))) return true; return false; })
-    .map(e => ({ ...e, d: eventDates(e) }));
+  const evRow = e => `<tr><td><i class="dot" style="background:${catColor(e.category)}"></i></td><td><b>${esc(e.event)}</b>${e.general ? ' <span class="mute">(typical)</span>' : ""}
+    <div class="mute">${esc(e.when)} · ${esc(e.stores)}</div><div>${esc(e.best_for)}</div>${e.how ? `<div class="mute">How: ${esc(e.how)}</div>` : ""}</td><td>${whenLabel(e.d)}</td></tr>`;
   $("#list").innerHTML = `
-    <div class="card"><div class="top">
-      <div class="row" style="margin:0"><button class="btn" id="prevm">‹</button><span class="name" style="min-width:150px;text-align:center">${mName}</span><button class="btn" id="nextm">›</button>
-      ${off ? `<button class="btn" id="todaym">Today</button>` : ""}</div>
-      <select id="calcat"><option value="">All categories</option>${cats.map(c => `<option ${c === pick ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
-      <div class="legend">${cats.filter(c => !pick || c === pick).map(c => `<span><i style="background:${catColor(c)}"></i>${esc(c)}</span>`).join("")}</div>
-      <div class="cal"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>${cells}</div>
-      <div class="mute" style="margin-top:6px">Tap a day to see its sales. Dates are typical yearly patterns — confirm each year.</div></div>
-    <div class="card" id="daybox"><div class="name">Sales in ${first.toLocaleDateString("en-US", { month: "long" })} (${monthEvents.length})</div>
-      <table>${monthEvents.map(e => `<tr><td><i class="dot" style="background:${catColor(e.category)}"></i></td><td><b>${esc(e.event)}</b>${e.general ? ' <span class="mute">(typical)</span>' : ""}
-        <div class="mute">${esc(e.when)} · ${esc(e.stores)} · ${esc(e.category)}</div><div>${esc(e.best_for)}</div>${e.how ? `<div class="mute">How: ${esc(e.how)}</div>` : ""}</td><td>${whenLabel(e.d)}</td></tr>`).join("") || '<tr><td class="mute">No sales this month for this category.</td></tr>'}</table></div>
-    ${weekly.length ? `<div class="card"><div class="name">Every week / every month</div><table>${weekly.map(e => `<tr><td><b>${esc(e.event)}</b><div class="mute">${esc(e.when)} · ${esc(e.stores)}</div></td><td class="mute">${esc(e.best_for)}</td></tr>`).join("")}</table></div>` : ""}`;
+    <div class="card"><div class="top"><div class="row" style="margin:0">
+      <button class="btn" id="prevm" aria-label="Previous month">‹ Prev</button><span class="name" style="min-width:150px;text-align:center">${mName}</span><button class="btn" id="nextm" aria-label="Next month">Next ›</button>
+      ${off ? `<button class="btn" id="todaym">This month</button>` : ""}</div><select id="calcatm" class="mobile-only"><option value="">All categories (${monthAll.length})</option>${cats.map(c => { const n = monthAll.filter(e => e.category === c).length; return `<option value="${esc(c)}" ${c === pick ? "selected" : ""}>${esc(c)} (${n})</option>`; }).join("")}</select>
+      ${pick ? `<span class="chip ok desk-only">Showing: ${esc(pick)} · <a href="#" id="clearcat">show all</a></span>` : ""}</div></div>
+    <div class="calwrap"><div style="display:grid;gap:10px">
+      <div class="card"><div class="name">Best sales in ${mShort}${pick ? ` · ${esc(pick)}` : ""}</div>
+        ${best.length ? `<div class="bestgrid">${best.map(e => `<div class="best1" style="border-left-color:${catColor(e.category)}"><div class="t">${esc(e.event)}</div>
+          <div class="s">${esc(e.stores)} · ${esc(e.category)}</div><div style="font-size:13px;margin:3px 0">${esc(e.best_for)}</div>${whenLabel(e.d)}</div>`).join("")}</div>`
+          : `<div class="mute">No sales listed for this month${pick ? " in this category" : ""}.</div>`}</div>
+      <div class="card">${(() => { const long = evs.filter(e => spanDays(e) > 21);
+        return long.length ? `<div class="mute" style="font-size:13px">Running all month: ${long.map(e => `<span class="chip" style="background:${catColor(e.category)}33;color:var(--ink)"><i class="dot" style="background:${catColor(e.category)}"></i>${esc(e.event)}</span>`).join("")}</div>` : ""; })()}
+        <div class="cal"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>${cells}</div>
+        <div class="mute" style="margin-top:6px">Tap a day for its sales. Dates are typical yearly patterns — confirm each year.</div></div>
+      <div class="card" id="daybox"><div class="name">All sales in ${mShort} (${evs.length})</div><table>${evs.map(e => evRow({ ...e, d: eventDates(e) })).join("") || '<tr><td class="mute">None.</td></tr>'}</table></div>
+      ${weekly.length ? `<div class="card"><div class="name">Every week / every month</div><table>${weekly.map(e => `<tr><td><b>${esc(e.event)}</b><div class="mute">${esc(e.when)} · ${esc(e.stores)}</div></td><td class="mute">${esc(e.best_for)}</td></tr>`).join("")}</table></div>` : ""}
+    </div>
+    <div class="card side"><div class="name">Categories</div><div class="mute" style="font-size:12px">Sales in ${mShort}</div><div class="cats">
+      <button class="catbtn ${!pick ? "on" : ""}" data-cat=""><span>All categories</span><span class="n">${monthAll.length}</span></button>
+      ${cats.map(c => [c, monthAll.filter(e => e.category === c).length]).sort((x, y) => (y[1] > 0) - (x[1] > 0) || x[0].localeCompare(y[0])).map(([c, n]) =>
+        `<button class="catbtn ${c === pick ? "on" : ""} ${n ? "" : "zero"}" data-cat="${esc(c)}"><span><i class="dot" style="background:${catColor(c)}"></i>${esc(c)}</span><span class="n">${n}</span></button>`).join("")}
+    </div></div></div>`;
   $("#prevm").onclick = () => { store.set("bd_calmon", off - 1); renderCalendar(); };
   $("#nextm").onclick = () => { store.set("bd_calmon", off + 1); renderCalendar(); };
   if ($("#todaym")) $("#todaym").onclick = () => { store.set("bd_calmon", 0); renderCalendar(); };
-  $("#calcat").onchange = e => { store.set("bd_calcat", e.target.value); renderCalendar(); };
+  document.querySelectorAll(".catbtn").forEach(btn => btn.onclick = () => { store.set("bd_calcat", btn.dataset.cat); renderCalendar(); });
+  $("#calcatm").onchange = e => { store.set("bd_calcat", e.target.value); renderCalendar(); };
+  if ($("#clearcat")) $("#clearcat").onclick = ev => { ev.preventDefault(); store.set("bd_calcat", ""); renderCalendar(); };
   document.querySelectorAll(".day[data-day]").forEach(el => el.onclick = () => {
     const day = new Date(first.getFullYear(), first.getMonth(), +el.dataset.day);
     const on = evs.filter(e => occursOn(e, day)).map(e => ({ ...e, d: eventDates(e) }));
-    $("#daybox").innerHTML = `<div class="top"><span class="name">${day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span><a href="#" id="allm">Show whole month</a></div>
-      <table>${on.map(e => `<tr><td><i class="dot" style="background:${catColor(e.category)}"></i></td><td><b>${esc(e.event)}</b><div class="mute">${esc(e.stores)} · ${esc(e.category)}</div><div>${esc(e.best_for)}</div></td><td>${whenLabel(e.d)}</td></tr>`).join("") || '<tr><td class="mute">No dated sales this day. Weekly ads still run every week.</td></tr>'}</table>`;
+    $("#daybox").innerHTML = `<div class="top"><span class="name">${day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span><a href="#" id="allm">Show all of ${mShort}</a></div>
+      <table>${on.map(evRow).join("") || '<tr><td class="mute">No dated sales this day. Weekly ads still run every week.</td></tr>'}</table>`;
     $("#allm").onclick = ev => { ev.preventDefault(); renderCalendar(); };
     $("#daybox").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
@@ -565,7 +616,7 @@ const HELP = {
   plan: "Type your shopping list. You get the cheapest store for each item — counting coupons, rewards and your memberships — with pictures, the ad and links.",
   deals: "Every item you buy regularly, with this week's #1 option for you and all other stores ranked. Tap “How to get this price” for the steps.",
   where: "For things that aren't in weekly ads (ammo, tires, clothes, gear): the best stores, the next sale and rebates — with how to claim them.",
-  calendar: "Every recurring sale on a real calendar. Switch months with ‹ › and pick a category.",
+  calendar: "The best sales of the month first, then the full calendar. Switch months with Prev / Next and pick a category to filter.",
   bigbuys: "Your one-time buys with target prices and the next sale to wait for.",
   free: "Things that come out free or almost free after coupons and rewards this week.",
   rules: "How coupons and rewards work at each store, and your memberships.",
