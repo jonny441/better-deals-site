@@ -2,6 +2,283 @@
   "_how_to_edit": "Reference data for the site: where to buy each kind of thing, rebates with end dates, the yearly sales calendar, big-buy watch list and store coupon rules. Sources: Better Deals project (outdoor-firearms-deals.md, master-deal-plan.md, store-directory.md) and workbook tabs (Yearly sales, Outdoor & firearms, Gear & Black Friday, Stores), Nov 2026. Calendar dates are typical patterns: confirm each year.",
   "where_to_buy": [
     {
+      "name": "Brand stores (buy direct)",
+      "keywords": [
+        "adidas",
+        "air force",
+        "air fryer",
+        "air max",
+        "airpods",
+        "alienware",
+        "apple",
+        "apple watch",
+        "bath & body works",
+        "bath and body works",
+        "bose",
+        "carhartt",
+        "coach",
+        "columbia",
+        "converse",
+        "crocs",
+        "dell",
+        "dyson",
+        "galaxy",
+        "gap",
+        "garmin",
+        "h&m",
+        "hp laptop",
+        "hp printer",
+        "imac",
+        "ipad",
+        "iphone",
+        "jbl",
+        "jordan",
+        "k-cup",
+        "keurig",
+        "kitchenaid",
+        "lego",
+        "lenovo",
+        "levi",
+        "levi's",
+        "levis",
+        "lululemon",
+        "macbook",
+        "microsoft",
+        "new balance",
+        "nike",
+        "ninja",
+        "nintendo",
+        "north face",
+        "oakley",
+        "old navy",
+        "patagonia",
+        "playstation",
+        "ps5",
+        "puma",
+        "ray-ban",
+        "rayban",
+        "samba",
+        "samsung",
+        "shark vacuum",
+        "skechers",
+        "sony",
+        "stand mixer",
+        "stanley",
+        "surface",
+        "switch",
+        "thinkpad",
+        "ultraboost",
+        "under armour",
+        "uniqlo",
+        "vans",
+        "xbox",
+        "yeti"
+      ],
+      "tip": "Buying straight from the brand gets you its own sales, outlet or refurbished section, free member rewards and student/military discounts. Compare with Best Buy, Target, Walmart and Amazon first, and go through one cash-back site (Rakuten / Capital One Shopping).",
+      "stores": [
+        {
+          "name": "Apple",
+          "url": "https://www.apple.com",
+          "best_for": "iPhone, iPad, Mac, Apple Watch, AirPods; education pricing; certified refurbished store"
+        },
+        {
+          "name": "Samsung",
+          "url": "https://www.samsung.com",
+          "best_for": "Galaxy phones, TVs, appliances; trade-in credits, education discounts"
+        },
+        {
+          "name": "Nike",
+          "url": "https://www.nike.com",
+          "best_for": "Shoes and clothing; free Nike Membership; sale section; student discount via UNiDAYS"
+        },
+        {
+          "name": "Adidas",
+          "url": "https://www.adidas.com",
+          "best_for": "Shoes and clothing; free adiClub points; outlet section"
+        },
+        {
+          "name": "PUMA",
+          "url": "https://www.puma.com",
+          "best_for": "Shoes and clothing; PUMA RED rewards; sale section"
+        },
+        {
+          "name": "Under Armour",
+          "url": "https://www.underarmour.com",
+          "best_for": "Training clothing and shoes; outlet section"
+        },
+        {
+          "name": "New Balance",
+          "url": "https://www.newbalance.com",
+          "best_for": "Shoes; outlet at joesnewbalanceoutlet.com"
+        },
+        {
+          "name": "Sony",
+          "url": "https://www.sony.com",
+          "best_for": "Headphones, cameras, PlayStation"
+        },
+        {
+          "name": "Microsoft",
+          "url": "https://www.microsoft.com",
+          "best_for": "Xbox, Surface; student discounts"
+        },
+        {
+          "name": "Nintendo",
+          "url": "https://www.nintendo.com",
+          "best_for": "Switch consoles and games"
+        },
+        {
+          "name": "Dell",
+          "url": "https://www.dell.com",
+          "best_for": "Laptops, monitors; outlet store"
+        },
+        {
+          "name": "HP",
+          "url": "https://www.hp.com",
+          "best_for": "Laptops, printers; education store"
+        },
+        {
+          "name": "Lenovo",
+          "url": "https://www.lenovo.com",
+          "best_for": "Laptops; daily doorbusters; outlet"
+        },
+        {
+          "name": "Bose",
+          "url": "https://www.bose.com",
+          "best_for": "Headphones, speakers; refurbished store"
+        },
+        {
+          "name": "JBL",
+          "url": "https://www.jbl.com",
+          "best_for": "Speakers, headphones; refurbished"
+        },
+        {
+          "name": "Garmin",
+          "url": "https://www.garmin.com",
+          "best_for": "GPS watches, dash cams"
+        },
+        {
+          "name": "Dyson",
+          "url": "https://www.dyson.com",
+          "best_for": "Vacuums, hair tools; refurbished store"
+        },
+        {
+          "name": "LEGO",
+          "url": "https://www.lego.com",
+          "best_for": "Sets; LEGO Insiders points"
+        },
+        {
+          "name": "Levi's",
+          "url": "https://www.levi.com",
+          "best_for": "Jeans; Red Tab rewards; sale section"
+        },
+        {
+          "name": "The North Face",
+          "url": "https://www.thenorthface.com",
+          "best_for": "Jackets; XPLR Pass rewards; renewed (used) section"
+        },
+        {
+          "name": "Columbia",
+          "url": "https://www.columbia.com",
+          "best_for": "Jackets, outdoor clothing; Greater Rewards"
+        },
+        {
+          "name": "Patagonia",
+          "url": "https://www.patagonia.com",
+          "best_for": "Outdoor clothing; Worn Wear used gear"
+        },
+        {
+          "name": "Carhartt",
+          "url": "https://www.carhartt.com",
+          "best_for": "Workwear, work boots"
+        },
+        {
+          "name": "Crocs",
+          "url": "https://www.crocs.com",
+          "best_for": "Shoes; frequent BOGO sales"
+        },
+        {
+          "name": "Vans",
+          "url": "https://www.vans.com",
+          "best_for": "Shoes"
+        },
+        {
+          "name": "Converse",
+          "url": "https://www.converse.com",
+          "best_for": "Shoes"
+        },
+        {
+          "name": "Skechers",
+          "url": "https://www.skechers.com",
+          "best_for": "Shoes; Skechers Plus rewards"
+        },
+        {
+          "name": "Ray-Ban",
+          "url": "https://www.ray-ban.com",
+          "best_for": "Sunglasses, smart glasses"
+        },
+        {
+          "name": "Oakley",
+          "url": "https://www.oakley.com",
+          "best_for": "Sunglasses; military/student discounts"
+        },
+        {
+          "name": "YETI",
+          "url": "https://www.yeti.com",
+          "best_for": "Coolers, drinkware"
+        },
+        {
+          "name": "Stanley",
+          "url": "https://www.stanley1913.com",
+          "best_for": "Tumblers, drinkware"
+        },
+        {
+          "name": "SharkNinja",
+          "url": "https://www.sharkninja.com",
+          "best_for": "Air fryers, blenders, vacuums; refurbished deals"
+        },
+        {
+          "name": "KitchenAid",
+          "url": "https://www.kitchenaid.com",
+          "best_for": "Mixers, small appliances"
+        },
+        {
+          "name": "Keurig",
+          "url": "https://www.keurig.com",
+          "best_for": "Coffee makers, pods"
+        },
+        {
+          "name": "Lululemon",
+          "url": "https://www.lululemon.com",
+          "best_for": "Activewear; 'We Made Too Much' sale"
+        },
+        {
+          "name": "Gap / Old Navy",
+          "url": "https://www.gap.com",
+          "best_for": "Clothing; frequent 40–50% off sales"
+        },
+        {
+          "name": "H&M",
+          "url": "https://www.hm.com",
+          "best_for": "Cheap fashion; member discounts"
+        },
+        {
+          "name": "Uniqlo",
+          "url": "https://www.uniqlo.com",
+          "best_for": "Basics, heattech"
+        },
+        {
+          "name": "Bath & Body Works",
+          "url": "https://www.bathandbodyworks.com",
+          "best_for": "Candles, body care; semi-annual sales"
+        },
+        {
+          "name": "Coach",
+          "url": "https://www.coach.com",
+          "best_for": "Bags; Coach Outlet site is cheaper"
+        }
+      ]
+    },
+    {
       "name": "Ammo",
       "keywords": [
         "ammo",
@@ -342,7 +619,22 @@
         "macbook",
         "airpods",
         "speaker",
-        "soundbar"
+        "soundbar",
+        "watch",
+        "smartwatch",
+        "apple watch",
+        "samsung",
+        "galaxy",
+        "garmin",
+        "fitbit",
+        "gopro",
+        "kindle",
+        "nintendo",
+        "ps5",
+        "drone",
+        "computer",
+        "pc",
+        "gaming"
       ],
       "tip": "Set Keepa or CamelCamelCamel alerts at your target. Stack: card offer → one cash-back portal → student discount → Citi card. Don't use the Amazon account signed in as Gustavo. For phones, laptops and consoles, check Best Buy Open Box and Back Market (refurbished, with warranty) before buying new.",
       "stores": [

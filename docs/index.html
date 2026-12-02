@@ -110,6 +110,16 @@
   .wherewrap .tiles { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)) }
   @media (max-width:1150px) { .wherewrap.three { grid-template-columns:220px minmax(0,1fr) } .wherewrap.three > :last-child { grid-column:1 / -1 } }
   @media (max-width:760px) { .wherewrap.three { grid-template-columns:1fr } .wherewrap .side { display:none } .wherewrap .tiles { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+  .planwrap { display:grid; grid-template-columns:340px minmax(0,1fr); gap:12px; align-items:start }
+  .plancard { position:sticky; top:150px; max-height:calc(100vh - 165px); overflow:auto }
+  .plancard textarea { min-height:190px; margin-top:8px } .planout { display:grid; gap:10px; min-width:0 }
+  .planout .thumb { width:96px; height:96px } .planout td .prod { gap:12px }
+  .sugwrap { position:relative } .sugs { display:none; position:absolute; left:0; right:0; top:100%; z-index:8; background:var(--card); border:1px solid var(--accent); border-radius:8px; margin-top:2px; overflow:hidden; box-shadow:0 6px 18px #0006 }
+  .sug { display:flex; justify-content:space-between; gap:8px; padding:7px 10px; cursor:pointer; font-size:14px } .sug .mute { font-size:12px; white-space:nowrap }
+  .sug.on, .sug:hover { background:var(--accent); color:#fff } .sug.on .mute, .sug:hover .mute { color:#fff }
+  .quick { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px } .filters { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; display:grid; gap:8px }
+  .frow { display:flex; align-items:center; gap:8px; font-size:13px } .frow select { flex:1; padding:5px 8px }
+  @media (max-width:860px) { .planwrap { grid-template-columns:1fr } .plancard { position:static; max-height:none } .planout .thumb { width:72px; height:72px } }
 </style>
 </head>
 <body>
@@ -261,7 +271,7 @@ function candidatesFor(text) {
     const hits = [];
     for (const c of DATA.catalog || []) {
       const n = c.n.toLowerCase();
-      if (need.length && need.every(x => new RegExp("\\b" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(n)))
+      if (need.length && need.map(stem).every(x => new RegExp("\\b" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(n)) && passFilters({ product: c.n, net: c.net }, text))
         hits.push({ c, rel: need.length / Math.max(words(c.n).filter(x => !/^\d/.test(x)).length, 1)
           - (/(syrup|creamer|flavored|candy|cake|cookie|scented|candle|air freshener)/.test(n) && !need.some(x => n.includes(x) && /(syrup|creamer|candy|cake|cookie|candle)/.test(x)) ? 0.5 : 0) });
     }
@@ -280,7 +290,7 @@ function plan(lines, mode) {
     const sizes = r.cands.filter(c => c.size).map(c => c.size).sort((a,b)=>a-b);
     r.refSize = sizes.length ? sizes[Math.floor(sizes.length/2)] : null;
     if (mode === "mine") r.cands = r.cands.filter(c => isMine(c.store));
-    r.cands = r.cands.map(c => ({ ...c, j: judge(c) })).filter(c => c.j.ok);
+    r.cands = r.cands.map(c => ({ ...c, j: judge(c) })).filter(c => c.j.ok && passFilters(c, r.text));
     r.refPu = r.item && r.item.baseline ? r.item.baseline.per_unit : null;
   }
   const pick = (r, allowed) => {
@@ -322,20 +332,24 @@ function plan(lines, mode) {
 function renderPlan() {
   const saved = store.get("bd_list") || "toothpaste\nshampoo\nlaundry detergent\n2 eggs\nchicken breast\ncoffee";
   const mode = store.get("bd_mode") || "any";
-  let html = `<div class="card"><div class="name">Plan my list</div>
-    <div class="mute">One item per line. Add a number for more than one (“2 eggs”). Brand words narrow it (“crest toothpaste”).</div>
-    <textarea id="listbox" style="margin-top:8px">${esc(saved)}</textarea>
-    <div class="row">
-      <select id="mode">
-        <option value="any">Cheapest anywhere</option>
-        <option value="mine">Only my usual stores</option>
-        <option value="1">Best with 1 store</option>
-        <option value="2">Best with up to 2 stores</option>
-        <option value="3">Best with up to 3 stores</option>
-      </select>
-      <button class="btn primary" id="go">Find best prices</button>
-      <button class="btn" id="copy">Copy plan</button>
-    </div></div><div id="planout" style="display:grid;gap:10px"></div>`;
+  const F = planFilters();
+  const quick = ["toothpaste", "eggs", "laundry detergent", "paper towels", "shampoo", "chicken breast", "milk", "coffee"];
+  let html = `<div class="planwrap"><aside class="card plancard">
+    <div class="name">My shopping list</div>
+    <div class="mute">One item per line. Add a number for more (“2 eggs”). Brand words narrow it (“crest toothpaste”).</div>
+    <div class="sugwrap"><textarea id="listbox" spellcheck="false">${esc(saved)}</textarea><div id="sugs" class="sugs"></div></div>
+    <div class="mute" style="font-size:12px;margin-top:6px">Quick add:</div><div class="quick">${quick.map(q => `<button class="btn small" data-quick="${esc(q)}">+ ${esc(q)}</button>`).join("")}</div>
+    <select id="mode" style="width:100%;margin-top:10px">
+      <option value="any">Cheapest anywhere</option><option value="mine">Only my usual stores</option>
+      <option value="1">Best with 1 store</option><option value="2">Best with up to 2 stores</option><option value="3">Best with up to 3 stores</option>
+    </select>
+    <div class="row"><button class="btn primary" id="go" style="flex:1">Find best prices</button><button class="btn" id="copy">Copy plan</button></div>
+    <div class="filters"><div class="name" style="font-size:14px">Filters</div>
+      <label class="frow"><input type="checkbox" id="f_acc" ${F.acc ? "checked" : ""}> Hide accessories (bands, cases, chargers, refills)</label>
+      <label class="frow">Show <select id="f_src"><option value="both">Weekly ads + online</option><option value="ad">Weekly ads only</option><option value="online">Online stores only</option></select></label>
+      <label class="frow">Max price $ <input id="f_max" inputmode="decimal" value="${F.max || ""}" style="min-width:0;width:90px;flex:none"></label>
+      <label class="frow">Sort online results <select id="f_sort"><option value="best">Best match</option><option value="price">Lowest price</option></select></label>
+    </div></aside><div id="planout" class="planout"></div></div>`;
   const welcome = store.get("bd_welcome") ? "" : `<div class="card welcome"><div class="top"><span class="name">New here? Three steps</span><button class="btn" id="hidewelcome">Got it</button></div>
     <ol><li><b>Type your shopping list</b> below, one item per line, and tap <b>Find best prices</b>.</li>
     <li><b>Check “My memberships”</b> so the ranking only uses deals you can get.</li>
@@ -345,7 +359,11 @@ function renderPlan() {
   if ($("#gocards")) $("#gocards").onclick = e => { e.preventDefault(); view = "rules"; store.set("bd_view", view); render(); };
   if ($("#hidewelcome")) $("#hidewelcome").onclick = () => { store.set("bd_welcome", "1"); renderPlan(); };
   bindMem(renderPlan);
-  $("#mode").value = mode;
+  $("#mode").value = mode; $("#f_src").value = F.src; $("#f_sort").value = F.sort;
+  const saveF = () => { store.set("bd_filters", JSON.stringify({ acc: $("#f_acc").checked, src: $("#f_src").value, max: parseFloat($("#f_max").value) || null, sort: $("#f_sort").value })); run(); };
+  ["#f_acc", "#f_src", "#f_sort"].forEach(x => $(x).onchange = saveF); $("#f_max").onchange = saveF;
+  document.querySelectorAll("[data-quick]").forEach(b => b.onclick = () => { const t = $("#listbox"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + b.dataset.quick; run(); });
+  bindSuggest($("#listbox"), $("#sugs"));
   const run = () => {
     const lines = $("#listbox").value.split("\n").map(s => s.trim()).filter(Boolean);
     store.set("bd_list", $("#listbox").value); store.set("bd_mode", $("#mode").value);
@@ -903,8 +921,92 @@ function renderWhere() {
   $("#wcatm").onchange = e => { store.set("bd_wcat", e.target.value); renderWhere(); };
 }
 
+/* ---------- v4: filters, accessory guard, relevance, suggestions, brand stores ---------- */
+function planFilters() { try { return { acc: true, src: "both", max: null, sort: "best", ...JSON.parse(store.get("bd_filters") || "{}") }; } catch (e) { return { acc: true, src: "both", max: null, sort: "best" }; } }
+const stem = w => w.replace(/'s$/, "").replace(/(ches|shes|xes|sses)$/, m => m.slice(0, -2)).replace(/ies$/, "y").replace(/([^s])s$/, "$1");
+const ACC_RE = /\b(band|bands|strap|straps|case|cases|cover|covers|screen protector|protector|protectors|charger|chargers|charging|cable|cables|stand|holder|mount|skin|skins|replacement|refill|refills|compatible|for apple|for iphone|for samsung|for galaxy|sleeve|lens protector|adapter)\b/i;
+function isAccessory(name, query) {
+  if (ACC_RE.test(query || "")) return false;           // the user asked for the accessory
+  const n = (name || "").toLowerCase(); if (!ACC_RE.test(n)) return false;
+  return true;
+}
+function relevance(name, query) {
+  const n = " " + (name || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ") + " ", qw = words(query).map(stem);
+  const nw = n.split(/\s+/).map(stem);
+  let sc = qw.filter(w => nw.includes(w)).length / Math.max(qw.length, 1) * 10;
+  const phrase = qw.join(" "); if (nw.join(" ").includes(phrase)) sc += 5;
+  if (nw.slice(0, 6).join(" ").includes(qw[0] || "~")) sc += 2;
+  if (isAccessory(name, query)) sc -= 8;
+  return sc - nw.length / 50;
+}
+function passFilters(o, query, F) {
+  F = F || planFilters();
+  if (F.acc && isAccessory(o.product, query)) return false;
+  if (F.max && (o.j ? o.j.eff : o.net) > F.max) return false;
+  if (F.src === "ad" && o.online) return false;
+  if (F.src === "online" && !o.online) return false;
+  return true;
+}
+// brand stores: shown first when the query names the brand
+function brandStores(text) {
+  const b = DATA.brands || {}, t = " " + (text || "").toLowerCase() + " ";
+  return Object.keys(b).filter(k => t.includes(" " + k + " ") || t.includes(" " + k + "'")).map(k => b[k]);
+}
+function everywhereButtons(text) {
+  const ev = DATA.everywhere || {}, cats = guideMatch(text);
+  const stores = [...new Set([...brandStores(text), ...cats.flatMap(c => ev[c.name] || []), ...(ev.all || [])])];
+  return stores.map(st => `<a class="btn small" target="_blank" rel="noopener" href="${esc(searchUrl(st, text))}">${esc(st)}</a>`).join("");
+}
+// suggestions while typing
+function suggestFor(q) {
+  q = q.trim().toLowerCase().replace(/^\d+\s*x?\s*/, ""); if (q.length < 2) return [];
+  const out = new Map(), add = (label, why) => { const k = label.toLowerCase(); if (!out.has(k) && k !== q) out.set(k, { label, why }); };
+  for (const it of DATA.items) for (const n of [it.name, ...(it.aliases || [])]) if (n.toLowerCase().startsWith(q) || n.toLowerCase().includes(" " + q)) add(n.toLowerCase(), it.category);
+  for (const c of G().where_to_buy || []) for (const k of c.keywords) if (k.startsWith(q)) add(k, c.name.split(" (")[0]);
+  for (const k of Object.keys(DATA.brands || {})) if (k.startsWith(q)) add(k, "brand store");
+  const qq = q.split(/\s+/).map(stem);
+  for (const c of DATA.catalog || []) {
+    const n = c.n.toLowerCase(); if (out.size >= 12) break;
+    if (qq.every(w => n.includes(w)) && !isAccessory(n, q)) add(c.n.replace(/[*®™]/g, "").replace(/\s+/g, " ").trim().slice(0, 60), `${c.s} ad · ${fmt(c.net)}`);
+  }
+  return [...out.values()].slice(0, 8);
+}
+function bindSuggest(ta, box) {
+  let items = [], sel = -1;
+  const curLine = () => { const v = ta.value, p = ta.selectionStart; const st = v.lastIndexOf("\n", p - 1) + 1; let en = v.indexOf("\n", p); if (en < 0) en = v.length; return { st, en, text: v.slice(st, en) }; };
+  const draw = () => { box.innerHTML = items.map((x, i) => `<div class="sug ${i === sel ? "on" : ""}" data-i="${i}"><span>${esc(x.label)}</span><span class="mute">${esc(x.why)}</span></div>`).join(""); box.style.display = items.length ? "block" : "none";
+    box.querySelectorAll(".sug").forEach(el => el.onmousedown = e => { e.preventDefault(); pick(+el.dataset.i); }); };
+  const pick = i => { const x = items[i]; if (!x) return; const { st, en, text } = curLine(); const qty = (text.match(/^\s*\d+\s*x?\s+/) || [""])[0];
+    ta.value = ta.value.slice(0, st) + qty + x.label + ta.value.slice(en); const pos = st + qty.length + x.label.length; ta.setSelectionRange(pos, pos); items = []; draw(); ta.focus(); };
+  ta.addEventListener("input", () => { items = suggestFor(curLine().text); sel = -1; draw(); });
+  ta.addEventListener("keydown", e => {
+    if (!items.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % items.length; draw(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = (sel - 1 + items.length) % items.length; draw(); }
+    else if ((e.key === "Enter" || e.key === "Tab") && sel >= 0) { e.preventDefault(); pick(sel); }
+    else if (e.key === "Escape") { items = []; draw(); }
+  });
+  ta.addEventListener("blur", () => setTimeout(() => { items = []; draw(); }, 150));
+}
+// live results: relevance, filters, de-duplicated
+async function fillLive(text, liveId) {
+  const el = document.getElementById(liveId); if (!el || !DATA.live_search_ok) return;
+  const res = await liveSearch(text);
+  if (!res) { el.textContent = ""; return; }
+  const F = planFilters(), seen = new Set();
+  let list = res.map(o => ({ ...o, j: judge(o), rel: relevance(o.product, text) })).filter(o => o.j.ok && passFilters(o, text, F))
+    .filter(o => { const k = o.store + "|" + o.product + "|" + o.net; if (seen.has(k)) return false; seen.add(k); return true; });
+  const top = Math.max(0, ...list.map(o => o.rel)); list = list.filter(o => o.rel >= top - 6);
+  list.sort(F.sort === "price" ? (a, b) => a.j.eff - b.j.eff : (a, b) => b.rel - a.rel || a.j.eff - b.j.eff);
+  const hidden = res.length - list.length;
+  if (!list.length) { el.innerHTML = `No matching prices in this week's ads or online listings${hidden ? ` (${hidden} accessories or filtered items hidden — change Filters on the left)` : ""}. Try the store buttons above.`; return; }
+  el.innerHTML = `<b>Prices right now — ${F.src === "online" ? "online stores" : F.src === "ad" ? "weekly ads near you" : "weekly ads near you and online stores"}:</b>${hidden ? ` <span class="mute">(${hidden} accessories / other items hidden by Filters)</span>` : ""}
+    <div class="tiles" style="margin-top:6px">${list.slice(0, 9).map(o => `<div class="tile static">${o.img ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">` : '<div class="noimg"></div>'}
+    <div class="tt">${esc(o.product)}</div><div class="t1"><b>${esc(o.store)}</b> ${o.online ? '<span class="chip">online</span>' : '<span class="chip ok">weekly ad</span>'}</div><div class="tp">${fmt(o.j.eff)}</div><div class="ts adtxt">${esc(o.ad)}${o.story ? " · " + esc(o.story) : ""}</div><div class="tb">${linksHtml(o)}</div></div>`).join("")}</div>`;
+}
+
 const HELP = {
-  plan: "Type your shopping list. You get the cheapest store for each item — counting coupons, rewards, your memberships and your cards — with pictures, the ad and links.",
+  plan: "Your list on the left (suggestions pop up as you type), results in the middle: the cheapest store for each item after coupons, rewards, memberships and cards.",
   deals: "Everyday items ranked for you. Tap a square for every store, coupons and how to get the price.",
   watch: "Add things you want to buy. See deals now, where they're sold and the best time to buy.",
   where: "Categories on the left, the best stores in the middle, the next sales and rebates on the right. Search to jump to a category.",
@@ -917,7 +1019,7 @@ function render() {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.c === view));
   $("#help").textContent = HELP[view] || "";
   const special = { plan: renderPlan, where: renderWhere, calendar: renderCalendar, watch: renderWatch, rules: renderRules };
-  document.body.classList.toggle("wide", view === "calendar" || view === "where");
+  document.body.classList.toggle("wide", view === "calendar" || view === "where" || view === "plan");
   document.body.classList.toggle("tilesview", view === "deals" || view === "free");
   $("#filters").style.display = special[view] ? "none" : "flex";
   $("#cat").style.display = view === "deals" ? "" : "none";
