@@ -179,7 +179,7 @@ function normOffer(o, unit) {
 }
 function normRegular(r, it) {
   return { kind: "regular", store: r.store, type: "regular price", product: r.product || it.name, shelf: r.price, off: 0, net: r.price,
-    size: r.size, pu: r.per_unit, unit: it.unit, note: `Regular price, checked ${r.checked}`, req: [], img: r.img || "", flyer: "", ad: `$${Number(r.price).toFixed(2)} regular` };
+    size: r.size, pu: r.per_unit, unit: it.unit, note: `Regular price, checked ${r.checked}`, req: [], img: r.img || ((it.offers || []).find(o => o.img || o.image) || {}).img || "", flyer: "", ad: `$${Number(r.price).toFixed(2)} regular` };
 }
 function rankOptions(opts, refPu) {
   const j = opts.map(o => ({ ...o, j: judge(o) }));
