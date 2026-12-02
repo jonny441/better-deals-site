@@ -53,7 +53,10 @@
     "Best Buy": "electronics",
     "Staples": "office",
     "Belk": "department store",
-    "Steep & Cheap": "online outlet"
+    "Steep & Cheap": "online outlet",
+    "Back Market": "refurbished",
+    "FragranceNet": "online",
+    "Outdoor Gear Exchange": "outdoor"
   },
   "memberships": {
     "Sam's Club": {
@@ -148,6 +151,8 @@
     "ALDI": "https://www.google.com/search?q=site%3Aaldi.us+{q}",
     "Giant Eagle": "https://www.google.com/search?q=site%3Agianteagle.com+{q}",
     "Marc's": "https://www.google.com/search?q=site%3Amarcs.com+{q}",
-    "Belk": "https://www.belk.com/search/?q={q}"
+    "Belk": "https://www.belk.com/search/?q={q}",
+    "Best Buy": "https://www.bestbuy.com/site/searchpage.jsp?st={q}",
+    "Back Market": "https://www.backmarket.com/en-us/search?q={q}"
   }
 }

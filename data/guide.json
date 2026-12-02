@@ -188,6 +188,11 @@
           "best_for": "Camping, hiking, climbing gear and outdoor clothing up to 70–80% off; free shipping over a minimum (varies)"
         },
         {
+          "name": "Outdoor Gear Exchange (GearX)",
+          "url": "https://www.gearx.com",
+          "best_for": "New closeouts and used/consignment outdoor gear: packs, tents, jackets, climbing and ski gear at big discounts."
+        },
+        {
           "name": "Bass Pro Shops",
           "url": "https://www.basspro.com",
           "best_for": "Hunting clothes, boots, trail cams, optics"
@@ -322,14 +327,39 @@
         "electronics",
         "3d printer",
         "isotunes",
-        "camera"
+        "camera",
+        "open box",
+        "open-box",
+        "refurbished",
+        "iphone",
+        "phone",
+        "ipad",
+        "tablet",
+        "console",
+        "switch",
+        "playstation",
+        "xbox",
+        "macbook",
+        "airpods",
+        "speaker",
+        "soundbar"
       ],
-      "tip": "Set Keepa or CamelCamelCamel alerts at your target. Stack: card offer → one cash-back portal → student discount → Citi card. Don't use the Amazon account signed in as Gustavo.",
+      "tip": "Set Keepa or CamelCamelCamel alerts at your target. Stack: card offer → one cash-back portal → student discount → Citi card. Don't use the Amazon account signed in as Gustavo. For phones, laptops and consoles, check Best Buy Open Box and Back Market (refurbished, with warranty) before buying new.",
       "stores": [
         {
           "name": "Keepa (Amazon price history)",
           "url": "https://keepa.com",
           "best_for": "Is this Amazon price actually low?"
+        },
+        {
+          "name": "Best Buy Outlet / Open Box",
+          "url": "https://www.bestbuy.com/outlet",
+          "best_for": "Open-box, refurbished and clearance electronics, often 20–60% off. Each item lists its condition (Excellent / Good / Fair) and what's missing. Same return policy as new. Free My Best Buy account = free shipping."
+        },
+        {
+          "name": "Back Market",
+          "url": "https://www.backmarket.com",
+          "best_for": "Refurbished phones, laptops, tablets, game consoles with a 1-year warranty and 30-day returns; compare condition grades."
         },
         {
           "name": "Best Buy",
@@ -405,6 +435,11 @@
           "best_for": "Backcountry's outlet: The North Face, Patagonia, Columbia, Marmot up to 70–80% off; Bargain Bin under $25. 10% off first order with email signup."
         },
         {
+          "name": "Outdoor Gear Exchange (GearX)",
+          "url": "https://www.gearx.com",
+          "best_for": "Outdoor clothing and footwear closeouts, plus used gear."
+        },
+        {
           "name": "TJ Maxx / Marshalls",
           "url": "https://tjmaxx.tjx.com",
           "best_for": "Brand clothing, shoes, gym clothes"
@@ -418,6 +453,49 @@
           "name": "Goodwill / Ohio Thrift",
           "url": "https://www.goodwillcolumbus.org",
           "best_for": "Color-tag sales; Goodwill Outlet"
+        }
+      ]
+    },
+    {
+      "name": "Fragrance (perfume & cologne)",
+      "keywords": [
+        "fragrance",
+        "perfume",
+        "cologne",
+        "club de nuit",
+        "khamrah",
+        "lattafa",
+        "armaf",
+        "dossier",
+        "scent",
+        "eau de"
+      ],
+      "tip": "Your target is under ~$35. FragranceNet often runs sitewide coupon codes (check the banner at the top of the site); go through one cash-back portal. Clones like Club de Nuit Intense and Lattafa Khamrah are usually cheapest at FragranceNet, Amazon or Walmart.",
+      "stores": [
+        {
+          "name": "FragranceNet",
+          "url": "https://www.fragrancenet.com",
+          "best_for": "Discount perfume and cologne; frequent sitewide coupon codes; free shipping over a minimum"
+        },
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/search?q=cologne",
+          "best_for": "Armaf, Lattafa clones; Walmart+ free shipping"
+        },
+        {
+          "name": "Amazon (Keepa to check price)",
+          "url": "https://keepa.com",
+          "best_for": "Clones; compare with Keepa first (not the Gustavo account)"
+        },
+        {
+          "name": "Dossier",
+          "url": "https://dossier.co",
+          "best_for": "Inspired-by scents around $30–50"
+        },
+        {
+          "name": "TJ Maxx / Marshalls / Burlington",
+          "url": "https://tjmaxx.tjx.com",
+          "best_for": "Designer fragrance markdowns in store"
         }
       ]
     },
@@ -1507,6 +1585,50 @@
       "stores": "Belk, Steep & Cheap",
       "category": "Clothing & outdoor",
       "best_for": "Coats and holiday stock up to 70–80% off",
+      "general": true
+    },
+    {
+      "month": 0,
+      "when": "All year",
+      "event": "Best Buy Outlet / Open Box",
+      "stores": "Best Buy",
+      "category": "Electronics",
+      "best_for": "Open-box and refurbished electronics 20–60% off",
+      "how": "bestbuy.com/outlet or the red-tag section in store; check the condition notes."
+    },
+    {
+      "month": 1,
+      "when": "January",
+      "start": "01-02",
+      "end": "01-20",
+      "event": "Best Buy Outlet winter sale",
+      "stores": "Best Buy",
+      "category": "Electronics",
+      "best_for": "Extra discounts on open-box and clearance",
+      "how": "bestbuy.com/outlet; limited quantities, no rainchecks.",
+      "general": true
+    },
+    {
+      "month": 12,
+      "when": "After Christmas",
+      "start": "12-26",
+      "end": "01-10",
+      "event": "Gift-return open-box surge",
+      "stores": "Best Buy, Back Market",
+      "category": "Electronics",
+      "best_for": "Lots of barely-used returned electronics in open box",
+      "general": true
+    },
+    {
+      "month": 11,
+      "when": "Black Friday – Cyber Monday",
+      "start": "11-27",
+      "end": "11-30",
+      "event": "FragranceNet Black Friday codes",
+      "stores": "FragranceNet",
+      "category": "General",
+      "best_for": "Extra % off sitewide on perfume and cologne",
+      "how": "Enter the code shown on fragrancenet.com at checkout; use one cash-back portal.",
       "general": true
     }
   ],

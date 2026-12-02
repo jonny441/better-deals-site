@@ -184,9 +184,14 @@ def parse_deal(item):
 def coupon_only(a):
     """Dollar General's coupon page lists the coupon amount where the price goes."""
     story = (a.get("sale_story") or "").strip().lower()
-    post = (a.get("post_price_text") or "").lower()
+    post = (a.get("post_price_text") or "").strip().lower()
+    pre = (a.get("pre_price_text") or "").strip().lower()
+    if "final price" in post:
+        return False
+    if re.match(r"save\b|up to\b", pre) or re.match(r"off\b", post):
+        return True          # "SAVE $3.00" / "$2 off": the number is the savings, not the price
     return ("dollar general" in (a.get("merchant_name") or "").lower()
-            and re.fullmatch(r"dg digital coupons?", story) is not None and "final price" not in post)
+            and re.fullmatch(r"dg digital coupons?", story) is not None)
 
 
 def coupon_entry(a, types):
@@ -199,7 +204,7 @@ def coupon_entry(a, types):
     d = ad_details(a)
     return {"store": (a.get("merchant_name") or "").strip(), "store_type": store_type(a.get("merchant_name"), types),
             "product": a.get("name") or "", "amount": amt,
-            "ad": (f"${amt:g} off" if amt else "coupon") + (f" {post.lower()}" if post else ""),
+            "ad": (f"${amt:g} off" if amt else "coupon") + (f" {post.lower()}" if post and not post.lower().startswith("off") else ""),
             "valid_to": (a.get("valid_to") or "")[:10], "img": d["img"], "flyer": d["flyer"], "req": ["clip coupon in app"] + [r for r in d["req"] if r.startswith("buy ")]}
 
 def ad_details(a):
