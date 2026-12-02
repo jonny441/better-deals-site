@@ -298,9 +298,10 @@ def product_image(product, store, zip_code):
         name = str(it.get("name") or "").lower()
         m = str(it.get("merchant") or it.get("merchant_name") or "").lower()
         st = store.lower().replace("'", "").split()[0]
-        return (st in m.replace("'", "")) * 2 + sum(w in name for w in words_)
+        return ((st in m.replace("'", "")) * 2 + sum(w in name for w in words_)
+                - (1.5 if re.search(r"travel|trial|sample|mini|w/", name) else 0) - len(name) / 1000)
     best = sorted([it for it in pools if first_image(it)], key=score, reverse=True)
-    if DEBUG_IMG[0] < 4:
+    if DEBUG_IMG[0] < 0:
         DEBUG_IMG[0] += 1
         print(f"img debug: {product!r} @ {store}: {len(pools)} results; top: {[(str(b.get('merchant') or b.get('merchant_name')), str(b.get('name'))[:40], score(b)) for b in best[:2]]}")
     need = 2 if len(words_) >= 2 else 1
