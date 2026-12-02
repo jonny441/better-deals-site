@@ -1,0 +1,33 @@
+{
+  "_how_to_edit": "Credit cards and cash-back sites people can tick on the site. rules are checked in order: 'stores' = store names (contains match), 'types' = store types from stores.json; the first match wins, else 'base'. Rates change: checked Dec 2026 from issuer pages and NerdWallet/CNBC/Points Guy reviews — confirm in your card's app.",
+  "cards": [
+    {"id": "robinhood-gold", "name": "Robinhood Gold Card", "base": 3, "rules": [], "note": "3% on everything; needs Robinhood Gold ($50/yr)."},
+    {"id": "citi-double-cash", "name": "Citi Double Cash", "base": 2, "rules": [], "note": "2% on everything (1% when you buy + 1% when you pay)."},
+    {"id": "wf-active-cash", "name": "Wells Fargo Active Cash", "base": 2, "rules": [], "note": "2% on everything."},
+    {"id": "onepay", "name": "Walmart OnePay CashRewards", "base": 1.5, "rules": [{"stores": ["Walmart"], "pct": 5, "note": "5% with Walmart+, 3% without"}], "note": "5% at Walmart with Walmart+ (3% without), 1.5% elsewhere."},
+    {"id": "target-circle-card", "name": "Target Circle Card", "base": 0, "rules": [{"stores": ["Target"], "pct": 5, "note": "5% off at the register"}], "note": "5% off at Target only."},
+    {"id": "prime-visa", "name": "Amazon Prime Visa", "base": 1, "rules": [{"stores": ["Amazon", "Whole Foods"], "pct": 5}], "note": "5% at Amazon and Whole Foods with Prime."},
+    {"id": "amex-bcp", "name": "Amex Blue Cash Preferred", "base": 1, "rules": [{"types": ["grocery", "discount grocery"], "pct": 6, "note": "US supermarkets, up to $6,000/yr; not Walmart, Target or warehouse clubs"}], "note": "6% at US supermarkets (not superstores), 3% gas; $95/yr after year 1."},
+    {"id": "amex-bce", "name": "Amex Blue Cash Everyday", "base": 1, "rules": [{"types": ["grocery", "discount grocery"], "pct": 3, "note": "US supermarkets, up to $6,000/yr"}, {"types": ["online"], "pct": 3, "note": "US online retail"}], "note": "3% supermarkets, online retail and gas."},
+    {"id": "amex-gold", "name": "Amex Gold", "base": 1, "rules": [{"types": ["grocery", "discount grocery"], "pct": 4, "note": "4x points at US supermarkets"}], "note": "4x points at US supermarkets and restaurants."},
+    {"id": "savor", "name": "Capital One Savor", "base": 1, "rules": [{"types": ["grocery", "discount grocery"], "pct": 3, "note": "grocery stores, not Walmart or Target"}], "note": "3% grocery, dining, entertainment, streaming."},
+    {"id": "quicksilver", "name": "Capital One Quicksilver", "base": 1.5, "rules": [], "note": "1.5% on everything."},
+    {"id": "freedom-unlimited", "name": "Chase Freedom Unlimited", "base": 1.5, "rules": [{"types": ["drugstore"], "pct": 3}], "note": "3% drugstores and dining, 1.5% everything else."},
+    {"id": "freedom-flex", "name": "Chase Freedom Flex", "base": 1, "rules": [{"types": ["drugstore"], "pct": 3}], "rotating": 5, "note": "3% drugstores and dining; 5% on rotating categories you activate each quarter."},
+    {"id": "discover-it", "name": "Discover it Cash Back", "base": 1, "rules": [], "rotating": 5, "note": "5% on rotating categories you activate each quarter, 1% else."},
+    {"id": "citi-custom-cash", "name": "Citi Custom Cash", "base": 1, "rules": [{"types": ["grocery", "drugstore", "discount grocery"], "pct": 5, "note": "if it's your top category this cycle, up to $500"}], "note": "5% on your top spending category each billing cycle (up to $500)."},
+    {"id": "apple-card", "name": "Apple Card", "base": 2, "rules": [{"stores": ["Walgreens", "Ace Hardware", "Nike"], "pct": 3, "note": "with Apple Pay"}], "note": "3% at select partners with Apple Pay, 2% with Apple Pay, 1% with the card."},
+    {"id": "usbank-shopper", "name": "U.S. Bank Shopper Cash Rewards", "base": 1.5, "rules": [], "choose": 6, "note": "6% at 2 retailers you pick each quarter (Walmart, Target, Amazon, Best Buy…), up to $1,500."},
+    {"id": "citi-aadvantage", "name": "Citi AAdvantage Platinum Select", "base": 1, "rules": [], "note": "Miles: 2x gas and restaurants, 1x elsewhere."}
+  ],
+  "default_cards": ["robinhood-gold", "citi-aadvantage", "discover-it"],
+  "portals": [
+    {"id": "capital-one-shopping", "name": "Capital One Shopping", "url": "https://capitaloneshopping.com", "where": "Online", "how": "Install the browser extension (free, any card). At checkout it tests coupon codes and shows cash-back rewards; watch your email for one-time bonus offers (sometimes 100% back)."},
+    {"id": "rakuten", "name": "Rakuten", "url": "https://www.rakuten.com", "where": "Online + some in store", "how": "Click through Rakuten (site or extension) before buying online; link a card for in-store offers. Cash back is paid quarterly."},
+    {"id": "ibotta", "name": "Ibotta", "url": "https://ibotta.com", "where": "In store + online", "how": "Activate offers in the Ibotta app before you shop, then link your store account or upload the receipt. Works at Kroger, Walmart, Target, DG, ALDI and more."},
+    {"id": "fetch", "name": "Fetch", "url": "https://fetch.com", "where": "Any receipt", "how": "Scan every receipt in the Fetch app for points; extra points on brands with offers."},
+    {"id": "checkout51", "name": "Checkout 51", "url": "https://www.checkout51.com", "where": "In store", "how": "Pick offers in the app, then upload your receipt."},
+    {"id": "topcashback", "name": "TopCashback", "url": "https://www.topcashback.com", "where": "Online", "how": "Click through before buying online; often higher rates than Rakuten."}
+  ],
+  "default_portals": ["capital-one-shopping", "rakuten", "ibotta", "fetch", "checkout51"]
+}

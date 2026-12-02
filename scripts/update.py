@@ -317,6 +317,16 @@ def build(search_fn=flipp_search, pause=1.0):
     today = date.today().isoformat()
 
     out_items, free_finds, errors = [], [], []
+    live_ok = False
+    try:
+        q = urllib.parse.urlencode({"locale": "en-us", "postal_code": zip_code, "q": "milk"})
+        req = urllib.request.Request(f"{FLIPP}?{q}", headers={**UA, "Origin": "https://jonny441.github.io"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            acao = r.headers.get("Access-Control-Allow-Origin")
+        live_ok = acao in ("*", "https://jonny441.github.io")
+        print(f"CORS check: Access-Control-Allow-Origin={acao!r} -> live search {'OK' if live_ok else 'not allowed'}")
+    except Exception as e:
+        print(f"CORS check failed: {e}")
     catalog = {}
     coupons_all = {}
     cache = {}
@@ -334,8 +344,6 @@ def build(search_fn=flipp_search, pause=1.0):
         for a in ads:
             m = (a.get("merchant_name") or "").lower()
             if not still_valid(a) or any(x in m for x in skip_stores):
-                continue
-            if has_word(a.get("name"), global_ex):
                 continue
             keep.append(a)
         cache[term] = keep
@@ -369,7 +377,7 @@ def build(search_fn=flipp_search, pause=1.0):
                 continue
             if any(k.lower() not in name.lower() for k in w.get("must_include", [])):
                 continue
-            if has_word(name, ex_words):
+            if has_word(name, ex_words) or has_word(name, global_ex):
                 continue
             shelf, printed_off, reward, note = parse_deal(a)
             if shelf is None:
@@ -472,7 +480,7 @@ def build(search_fn=flipp_search, pause=1.0):
             add_catalog(a)
     for c in catalog.values():
         key = (c["s"], c["n"])
-        if c["o"] > 0 and c["net"] <= 1.0 and key not in seen:
+        if c["o"] > 0 and c["net"] <= 1.0 and key not in seen and not has_word(c["n"], global_ex):
             seen.add(key)
             free_finds.append({"item": "(scan)", "store": c["s"], "store_type": c["t"],
                                "product": c["n"], "shelf": c["p"], "printed_off": 0,
@@ -488,6 +496,8 @@ def build(search_fn=flipp_search, pause=1.0):
         "memberships": stores_cfg.get("memberships", {}), "search": stores_cfg.get("search", {}),
         "items": out_items, "free": free_finds,
         "guide": load_json(DATA / "guide.json", {}),
+        "cards": load_json(DATA / "cards.json", {}), "everywhere": stores_cfg.get("everywhere", {}),
+        "live_search_ok": live_ok,
         "catalog": sorted(catalog.values(), key=lambda c: c["n"].lower()),
         "coupons": sorted(coupons_all.values(), key=lambda c: c["product"].lower()),
         "errors": errors,

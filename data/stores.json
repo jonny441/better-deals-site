@@ -56,7 +56,32 @@
     "Steep & Cheap": "online outlet",
     "Back Market": "refurbished",
     "FragranceNet": "online",
-    "Outdoor Gear Exchange": "outdoor"
+    "Outdoor Gear Exchange": "outdoor",
+    "Amazon": "online",
+    "Whole Foods": "grocery",
+    "Micro Center": "electronics",
+    "Newegg": "electronics",
+    "Harbor Freight": "hardware",
+    "IKEA": "home",
+    "Kohl's": "department store",
+    "Macy's": "department store",
+    "JCPenney": "department store",
+    "Old Navy": "clothing",
+    "Nordstrom Rack": "off-price",
+    "DSW": "shoes",
+    "Famous Footwear": "shoes",
+    "Dick's": "sporting goods",
+    "REI": "sporting goods",
+    "Petco": "pet",
+    "PetSmart": "pet",
+    "Sephora": "beauty",
+    "Michaels": "crafts",
+    "Hobby Lobby": "crafts",
+    "JOANN": "crafts",
+    "Office Depot": "office",
+    "Fresh Thyme": "grocery",
+    "Trader Joe's": "grocery",
+    "Sprouts": "grocery"
   },
   "memberships": {
     "Sam's Club": {
@@ -153,6 +178,71 @@
     "Marc's": "https://www.google.com/search?q=site%3Amarcs.com+{q}",
     "Belk": "https://www.belk.com/search/?q={q}",
     "Best Buy": "https://www.bestbuy.com/site/searchpage.jsp?st={q}",
-    "Back Market": "https://www.backmarket.com/en-us/search?q={q}"
+    "Back Market": "https://www.backmarket.com/en-us/search?q={q}",
+    "Amazon": "https://www.amazon.com/s?k={q}",
+    "eBay": "https://www.ebay.com/sch/i.html?_nkw={q}",
+    "Newegg": "https://www.newegg.com/p/pl?d={q}",
+    "Micro Center": "https://www.microcenter.com/search/search_results.aspx?Ntt={q}",
+    "Home Depot": "https://www.homedepot.com/s/{q}",
+    "Lowe's": "https://www.lowes.com/search?searchTerm={q}",
+    "Sephora": "https://www.sephora.com/search?keyword={q}",
+    "Kohl's": "https://www.kohls.com/search.jsp?search={q}",
+    "Costco": "https://www.costco.com/s?keyword={q}",
+    "IKEA": "https://www.ikea.com/us/en/search/?q={q}",
+    "Wayfair": "https://www.wayfair.com/keyword.php?keyword={q}",
+    "Dick's": "https://www.dickssportinggoods.com/search/SearchDisplay?searchTerm={q}",
+    "REI": "https://www.rei.com/search?q={q}",
+    "Chewy": "https://www.chewy.com/s?query={q}",
+    "Steep & Cheap": "https://www.steepandcheap.com/search?q={q}",
+    "FragranceNet": "https://www.fragrancenet.com/search?q={q}"
+  },
+  "everywhere": {
+    "_note": "Stores shown as 'Search it at' buttons when an item isn't in the weekly ads. 'all' = always shown; other keys = guide category name.",
+    "all": [
+      "Amazon",
+      "Walmart",
+      "Target",
+      "eBay"
+    ],
+    "Electronics & gear": [
+      "Best Buy",
+      "Back Market",
+      "Micro Center",
+      "Newegg",
+      "Costco"
+    ],
+    "Clothing, shoes & gym gear": [
+      "Kohl's",
+      "Belk",
+      "Steep & Cheap",
+      "Dick's"
+    ],
+    "Home, furniture & tools": [
+      "Home Depot",
+      "Lowe's",
+      "IKEA",
+      "Wayfair"
+    ],
+    "Skincare (serums, sunscreen, brand names)": [
+      "ULTA",
+      "Sephora",
+      "CVS",
+      "Walgreens"
+    ],
+    "Fragrance (perfume & cologne)": [
+      "FragranceNet",
+      "ULTA",
+      "Sephora"
+    ],
+    "Hunting, fishing & outdoor gear": [
+      "REI",
+      "Steep & Cheap",
+      "Dick's"
+    ],
+    "Supplements & protein (bulk)": [
+      "Sam's Club",
+      "Costco",
+      "Walgreens"
+    ]
   }
 }
