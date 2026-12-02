@@ -1,7 +1,20 @@
 {
-  "_how_to_edit": "types: store name as Flipp shows it -> store type (case-insensitive 'contains' match). skip: stores to leave out completely. my_stores: the stores you normally shop, used by the planner's 'my usual stores' option.",
-  "skip": ["Family Dollar", "Costco"],
-  "my_stores": ["CVS", "Walgreens", "Dollar General", "Kroger", "ALDI", "Walmart", "Sam's Club", "Target", "Meijer"],
+  "_how_to_edit": "types: store name as Flipp shows it -> store type (case-insensitive 'contains' match). skip: stores to leave out completely. my_stores: the stores you normally shop, used by the planner's 'my usual stores' option. memberships: per store, whether you have its card/membership (have), whether it's free to join (free), whether shopping there requires it (required) and any % back (perk_pct). Used to rank 'cheapest for you'. search: link to search that store's site for a product ({q} = product name).",
+  "skip": [
+    "Family Dollar",
+    "Costco"
+  ],
+  "my_stores": [
+    "CVS",
+    "Walgreens",
+    "Dollar General",
+    "Kroger",
+    "ALDI",
+    "Walmart",
+    "Sam's Club",
+    "Target",
+    "Meijer"
+  ],
   "types": {
     "CVS": "drugstore",
     "Walgreens": "drugstore",
@@ -38,6 +51,103 @@
     "Home Depot": "hardware",
     "Menards": "hardware",
     "Best Buy": "electronics",
-    "Staples": "office"
+    "Staples": "office",
+    "Belk": "department store",
+    "Steep & Cheap": "online outlet"
+  },
+  "memberships": {
+    "Sam's Club": {
+      "name": "Sam's Club Plus",
+      "have": true,
+      "required": true,
+      "perk_pct": 2,
+      "perk": "2% back in Sam's Cash, free shipping"
+    },
+    "Walmart": {
+      "name": "Walmart+",
+      "have": true,
+      "perk": "Free shipping, no minimum; fuel 10c/gal"
+    },
+    "CVS": {
+      "name": "CVS ExtraCare",
+      "have": true,
+      "free": true,
+      "perk": "ExtraBucks rewards"
+    },
+    "Walgreens": {
+      "name": "myWalgreens",
+      "have": true,
+      "free": true,
+      "perk": "Walgreens Cash rewards"
+    },
+    "Kroger": {
+      "name": "Kroger card",
+      "have": true,
+      "free": true,
+      "perk": "Card prices, digital coupons, fuel points"
+    },
+    "Dollar General": {
+      "name": "DG app",
+      "have": true,
+      "free": true,
+      "perk": "Digital coupons, $5 off $25 Saturdays"
+    },
+    "Target": {
+      "name": "Target Circle",
+      "have": true,
+      "free": true,
+      "perk": "Circle offers"
+    },
+    "ALDI": {
+      "name": "none needed",
+      "have": true,
+      "free": true
+    },
+    "Meijer": {
+      "name": "Meijer mPerks",
+      "have": false,
+      "free": true,
+      "perk": "mPerks digital coupons"
+    },
+    "Giant Eagle": {
+      "name": "Giant Eagle Advantage Card",
+      "have": false,
+      "free": true,
+      "perk": "Card prices, fuelperks"
+    },
+    "Marc's": {
+      "name": "none needed",
+      "have": true,
+      "free": true
+    },
+    "Costco": {
+      "name": "Costco membership ($65/yr)",
+      "have": false,
+      "required": true
+    },
+    "BJ's": {
+      "name": "BJ's membership",
+      "have": false,
+      "required": true
+    },
+    "CVS ExtraCare Plus": {
+      "name": "ExtraCare Plus ($5/mo)",
+      "have": false
+    }
+  },
+  "search": {
+    "CVS": "https://www.cvs.com/search?searchTerm={q}",
+    "Walgreens": "https://www.walgreens.com/search/results.jsp?Ntt={q}",
+    "Kroger": "https://www.kroger.com/search?query={q}",
+    "Walmart": "https://www.walmart.com/search?q={q}",
+    "Target": "https://www.target.com/s?searchTerm={q}",
+    "Sam's Club": "https://www.samsclub.com/s/{q}",
+    "Meijer": "https://www.meijer.com/shopping/search.html?text={q}",
+    "ULTA": "https://www.ulta.com/search?search={q}",
+    "Dollar General": "https://www.google.com/search?q=site%3Adollargeneral.com+{q}",
+    "ALDI": "https://www.google.com/search?q=site%3Aaldi.us+{q}",
+    "Giant Eagle": "https://www.google.com/search?q=site%3Agianteagle.com+{q}",
+    "Marc's": "https://www.google.com/search?q=site%3Amarcs.com+{q}",
+    "Belk": "https://www.belk.com/search/?q={q}"
   }
 }

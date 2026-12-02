@@ -40,6 +40,23 @@
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px }
   .total { font-size:18px; font-weight:700 }
   a { color:var(--accent) }
+  .thumb { width:52px; height:52px; object-fit:contain; border-radius:8px; background:#fff; border:1px solid var(--line); flex:none }
+  .thumb.ph { background:repeating-linear-gradient(45deg,#8881,#8881 6px,transparent 6px,transparent 12px) }
+  .prod { display:flex; gap:10px; align-items:flex-start }
+  .chip { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; margin:2px 2px 0 0; white-space:nowrap }
+  .chip.ok { background:#1f7a4d22; color:var(--good) } .chip.warn { background:#9a6b0022; color:var(--ok) } .chip.no { background:#a23b2a22; color:var(--bad) }
+  .stars { color:#c58b00; letter-spacing:1px; white-space:nowrap } .rank { font-weight:700; color:var(--accent) }
+  .adtxt { font-size:12px; font-family:ui-monospace,Menlo,monospace; color:var(--mute) }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-top:10px }
+  .dow { font-size:11px; color:var(--mute); text-align:center; padding:2px 0 }
+  .day { min-height:78px; border:1px solid var(--line); border-radius:6px; padding:3px; cursor:pointer; overflow:hidden; background:var(--card) }
+  .day.empty { border:none; background:none; cursor:default } .day.today { outline:2px solid var(--accent) }
+  .day:hover { border-color:var(--accent) } .dnum { font-size:11px; color:var(--mute) }
+  .ev { color:#fff; font-size:10px; line-height:14px; border-radius:3px; margin-top:2px; padding:0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:8px; font-size:12px; color:var(--mute) }
+  .legend i, i.dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:middle }
+  .help { color:var(--mute); font-size:13px; max-width:1000px; margin:auto; padding:0 16px 4px }
+  @media (max-width:600px) { .day { min-height:54px } .ev { font-size:0; height:6px } .thumb { width:44px; height:44px } }
 </style>
 </head>
 <body>
@@ -48,10 +65,12 @@
   <div class="sub" id="updated">Loading…</div>
 </header>
 <div class="tabs" id="tabs"></div>
+<div class="help" id="help"></div>
 <div class="bar" id="filters">
   <input id="q" placeholder="Search an item, brand or store…">
+  <select id="cat"><option value="all">All categories</option></select>
   <select id="stype"><option value="">All store types</option></select>
-  <select id="sort"><option value="pct">Biggest savings first</option><option value="name">A–Z</option></select>
+  <select id="sort"><option value="pct">Best deals first</option><option value="name">A–Z</option></select>
 </div>
 <main id="list"></main>
 
@@ -74,6 +93,80 @@ function spark(hist) {
 function pillClass(v) { return v.startsWith("BUY") ? "BUY" : v.startsWith("ok") ? "ok" : v.startsWith("skip") ? "skip" : "none"; }
 const words = s => (s || "").toLowerCase().replace(/[^a-z0-9%&' ]+/g, " ").split(/\s+/).filter(w => w.length > 1);
 const isMine = s => (DATA.my_stores || []).some(m => s.toLowerCase().includes(m.toLowerCase()));
+
+
+/* ---------- memberships, ranking, links, pictures ---------- */
+const memList = () => { const base = DATA.memberships || {}; let o = {}; try { o = JSON.parse(store.get("bd_mem") || "{}"); } catch (e) {}
+  const out = {}; for (const k in base) out[k] = { ...base[k], have: k in o ? o[k] : base[k].have }; return out; };
+function memFor(st) { const m = memList(), s = (st || "").toLowerCase(); let best = null;
+  for (const k in m) if (s.includes(k.toLowerCase()) && (!best || k.length > best.length)) best = k; return best ? { key: best, ...m[best] } : null; }
+const CARD_REQ = ["store card", "myWalgreens", "ExtraCare", "mPerks", "Target Circle"];
+function judge(o) {
+  const m = memFor(o.store), chips = []; let ok = true;
+  if (m && m.required && !m.have) { ok = false; chips.push(["no", `needs ${m.name}`]); }
+  for (const r of o.req || []) {
+    if (CARD_REQ.includes(r)) {
+      if (m && !m.have) { if (m.free) chips.push(["warn", `free ${m.name} needed`]); else { ok = false; chips.push(["no", `needs ${m.name}`]); } }
+      else chips.push(["ok", m && m.name !== "none needed" ? `${m.name} ✓` : r]);
+    } else chips.push(["warn", r]);
+  }
+  const perk = m && m.have && m.perk_pct ? m.perk_pct / 100 : 0;
+  if (perk) chips.push(["ok", `${m.perk_pct}% back with ${m.name}`]);
+  return { ok, chips, eff: o.net * (1 - perk), effPu: o.pu != null ? o.pu * (1 - perk) : null };
+}
+function starsHtml(ratio) {
+  if (ratio == null || !isFinite(ratio)) return "";
+  const n = ratio <= 0.6 ? 5 : ratio <= 0.8 ? 4 : ratio <= 1.0 ? 3 : ratio <= 1.2 ? 2 : 1, pct = Math.round((1 - ratio) * 100);
+  return `<span class="stars" title="${pct >= 0 ? pct + "% under" : -pct + "% over"} the regular price">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>`;
+}
+function normOffer(o, unit) {
+  return { kind: "ad", store: o.store, type: o.store_type, product: o.product, shelf: o.shelf,
+    off: (o.printed_off || 0) + (o.reward_back || 0) + (o.manual_off || 0), net: o.net, size: o.size, pu: o.per_unit,
+    unit, note: o.note, v: o.valid_to, req: o.req || [], img: o.img || o.image || "", flyer: o.flyer || "", ad: o.ad || "", story: o.story || "" };
+}
+function normRegular(r, it) {
+  return { kind: "regular", store: r.store, type: "regular price", product: r.product || it.name, shelf: r.price, off: 0, net: r.price,
+    size: r.size, pu: r.per_unit, unit: it.unit, note: `Regular price, checked ${r.checked}`, req: [], img: "", flyer: "", ad: `$${Number(r.price).toFixed(2)} regular` };
+}
+function rankOptions(opts, refPu) {
+  const j = opts.map(o => ({ ...o, j: judge(o) }));
+  const anyPu = j.some(x => x.j.effPu != null);
+  const key = x => anyPu ? (x.j.effPu != null ? x.j.effPu : Infinity) : x.j.eff;
+  j.sort((a, b) => (b.j.ok - a.j.ok) || (key(a) - key(b)) || (a.j.eff - b.j.eff));
+  let r = 0;
+  for (const x of j) { x.rank = x.j.ok ? ++r : null; x.ratio = x.j.effPu != null && refPu ? x.j.effPu / refPu : null; }
+  return j;
+}
+const chipHtml = cs => (cs || []).map(([k, t]) => `<span class="chip ${k}">${esc(t)}</span>`).join("");
+function searchUrl(st, q) {
+  const t = DATA.search || {}, s = (st || "").toLowerCase();
+  const k = Object.keys(t).filter(x => s.includes(x.toLowerCase())).sort((a, b) => b.length - a.length)[0];
+  const qq = encodeURIComponent((q || "").replace(/[*®™†]/g, "").replace(/\s+/g, " ").trim().slice(0, 80));
+  return k ? t[k].replace("{q}", qq) : `https://www.google.com/search?q=${encodeURIComponent((st || "") + " ")}${qq}`;
+}
+function linksHtml(o) {
+  return [o.flyer ? `<a target="_blank" rel="noopener" href="${esc(o.flyer)}">See the ad</a>` : "",
+    `<a target="_blank" rel="noopener" href="${esc(searchUrl(o.store, o.product))}">Find on ${esc((o.store || "").replace(/ Pharmacy$/, "").trim())}</a>`].filter(Boolean).join(" · ");
+}
+const thumb = src => src ? `<img class="thumb" loading="lazy" referrerpolicy="no-referrer" src="${esc(src)}" alt="" onerror="this.outerHTML='<div class=&quot;thumb ph&quot;></div>'">` : `<div class="thumb ph" title="No picture: regular-price item"></div>`;
+function prodCell(o, extra) {
+  return `<div class="prod">${thumb(o.img)}<div><div>${esc(o.product)}</div>
+    ${o.ad ? `<div class="adtxt">Ad: ${esc(o.ad)}${o.story ? " · " + esc(o.story) : ""}</div>` : ""}
+    ${o.note ? `<div class="mute">${esc(o.note)}</div>` : ""}
+    <div>${chipHtml(o.j ? o.j.chips : [])}${o.v ? `<span class="chip warn">ends ${esc(o.v)}</span>` : ""}</div>
+    <div class="mute">${linksHtml(o)}</div>${extra || ""}</div></div>`;
+}
+function memCard() {
+  const m = memList();
+  return `<div class="card"><details><summary><b>My memberships</b> <span class="mute">— “#1 for you” and the stars use these</span></summary><div class="row">
+    ${Object.entries(m).filter(([k, v]) => v.name !== "none needed").map(([k, v]) => `<label class="mute"><input type="checkbox" data-mem="${esc(k)}" ${v.have ? "checked" : ""}> ${esc(v.name)}${v.free ? " (free)" : ""}${v.perk_pct ? ` · ${v.perk_pct}% back` : ""}</label>`).join(" ")}
+    </div><div class="mute">★★★★★ = 40%+ under the regular price · ★★★ = about the regular price · ★ = 20%+ over it. Prices come from this week's ads; tap “See the ad” to check.</div></details></div>`;
+}
+function bindMem(rerender) {
+  document.querySelectorAll("[data-mem]").forEach(cb => cb.onchange = () => {
+    let o = {}; try { o = JSON.parse(store.get("bd_mem") || "{}"); } catch (e) {}
+    o[cb.dataset.mem] = cb.checked; store.set("bd_mem", JSON.stringify(o)); rerender(); });
+}
 
 /* ---------- planner ---------- */
 function parseLine(line) {
@@ -103,14 +196,8 @@ function candidatesFor(text) {
   if (it) {
     let offers = it.offers.filter(o => !extra.length || extra.every(x => o.product.toLowerCase().includes(x)));
     if (extra.length && !offers.length) { offers = it.offers; note = `No “${extra.join(" ")}” deal this week — best ${it.name.toLowerCase()} instead`; }
-    for (const o of offers) {
-      out.push({ kind:"ad", store:o.store, type:o.store_type, product:o.product, shelf:o.shelf,
-        off:(o.printed_off||0)+(o.reward_back||0)+(o.manual_off||0), net:o.net, size:o.size, pu:o.per_unit,
-        unit:it.unit, note:o.note, v:o.valid_to });
-    }
-    for (const r of it.regular || [])
-      out.push({ kind:"regular", store:r.store, type:"regular price", product:r.product || it.name,
-        shelf:r.price, off:0, net:r.price, size:r.size, pu:r.per_unit, unit:it.unit, note:"Regular price (checked " + r.checked + ")" });
+    for (const o of offers) out.push(normOffer(o, it.unit));
+    for (const r of it.regular || []) out.push(normRegular(r, it));
   }
   if (!it || !out.some(c => c.kind === "ad")) {
     const need = w.filter(x => !["the","and","of","for","a"].includes(x));
@@ -124,11 +211,11 @@ function candidatesFor(text) {
     const top = Math.max(0, ...hits.map(h => h.rel));
     for (const { c, rel } of hits) if (rel >= top * 0.6)
       out.push({ kind:"ad", store:c.s, type:c.t, product:c.n, shelf:c.p, off:c.o, net:c.net, size:null, pu:null,
-        unit:null, note:[c.note, c.post].filter(Boolean).join("; "), v:c.v });
+        unit:null, note:c.note || "", v:c.v, req:c.req || [], img:c.img || "", flyer:c.flyer || "", ad:c.ad || "", story:c.story || "" });
   }
   return { item: it, cands: out, note };
 }
-function costOf(c, refSize) { return (c.pu != null && refSize) ? c.pu * refSize : c.net; }
+function costOf(c, refSize) { const j = c.j || judge(c); return (j.effPu != null && refSize) ? j.effPu * refSize : j.eff; }
 
 function plan(lines, mode) {
   const rows = lines.map(l => { const p = parseLine(l); return { ...p, ...candidatesFor(p.text) }; });
@@ -136,6 +223,8 @@ function plan(lines, mode) {
     const sizes = r.cands.filter(c => c.size).map(c => c.size).sort((a,b)=>a-b);
     r.refSize = sizes.length ? sizes[Math.floor(sizes.length/2)] : null;
     if (mode === "mine") r.cands = r.cands.filter(c => isMine(c.store));
+    r.cands = r.cands.map(c => ({ ...c, j: judge(c) })).filter(c => c.j.ok);
+    r.refPu = r.item && r.item.baseline ? r.item.baseline.per_unit : null;
   }
   const pick = (r, allowed) => {
     let best = null;
@@ -190,7 +279,8 @@ function renderPlan() {
       <button class="btn primary" id="go">Find best prices</button>
       <button class="btn" id="copy">Copy plan</button>
     </div></div><div id="planout" style="display:grid;gap:10px"></div>`;
-  $("#list").innerHTML = html;
+  $("#list").innerHTML = memCard() + html;
+  bindMem(renderPlan);
   $("#mode").value = mode;
   const run = () => {
     const lines = $("#listbox").value.split("\n").map(s => s.trim()).filter(Boolean);
@@ -209,8 +299,8 @@ function renderPlan() {
         <table><tr><th>You asked</th><th>Buy this</th><th class="num">Shelf</th><th class="num">Back/off</th><th class="num">Net</th><th class="num">Per unit</th></tr>
         ${list.map(r => { const c = r.pick; text.push(`  - ${r.qty>1?r.qty+" × ":""}${c.product} ${fmt(c.net)}${c.note?" ("+c.note+")":""}`);
           return `<tr><td>${r.qty>1?r.qty+" × ":""}${esc(r.text)}${r.item?`<div class="mute">${esc(r.item.name)}</div>`:""}${r.note?`<div class="mute"><b>${esc(r.note)}</b></div>`:""}</td>
-          <td>${esc(c.product)}<div class="mute">${c.kind==="regular"?"regular price":esc(c.note||"")}${c.v?" · ends "+c.v:""}</div>
-          ${r.alts.length?`<details><summary>Other options (${r.alts.length})</summary>${r.alts.map(a=>`<div class="mute">${esc(a.store)}: ${esc(a.product)} — ${fmt(a.net)}${a.pu!=null?" · "+pu(a.pu,a.unit):""}</div>`).join("")}</details>`:""}</td>
+          <td>${prodCell(c, `${starsHtml(c.j.effPu != null && r.refPu ? c.j.effPu / r.refPu : null)} <span class="rank">#1 for you</span> ${howHtml(c)} ${r.item ? couponsHtml(r.item.coupons, "Also: coupons to clip for this") : ""}
+          ${r.alts.length?`<details><summary>Other options (${r.alts.length})</summary>${r.alts.map(a=>`<div class="prod" style="margin-top:6px">${thumb(a.img)}<div class="mute">${esc(a.store)}: ${esc(a.product)} — <b>${fmt(a.net)}</b>${a.pu!=null?" · "+pu(a.pu,a.unit):""} ${starsHtml(a.j.effPu != null && r.refPu ? a.j.effPu / r.refPu : null)}<br>${chipHtml(a.j.chips)} ${linksHtml(a)}</div></div>`).join("")}</details>`:""}`)}</td>
           <td class="num">${fmt(c.shelf)}</td><td class="num">${c.off?"−"+fmt(c.off):""}</td><td class="num"><b>${fmt(c.net)}</b></td>
           <td class="num">${c.pu!=null?pu(c.pu,c.unit):""}</td></tr>`; }).join("")}
         </table></div>`;
@@ -281,7 +371,8 @@ function guideCard(cat, compact) {
     <div class="mute" style="margin-top:4px">${esc(cat.tip || "")}</div>
     <table><tr><th>Where</th><th>Best for</th></tr>${cat.stores.slice(0, compact ? 4 : 99).map(st => `<tr><td>${link(st.name, st.url)}</td><td class="mute">${esc(st.best_for)}</td></tr>`).join("")}</table>
     ${ev.length ? `<div style="margin-top:8px"><b>Next sales</b>${ev.map(e => `<div class="mute">${whenLabel(e.d)} ${esc(e.event)} — ${esc(e.best_for)}</div>`).join("")}</div>` : ""}
-    ${rb.length ? `<div style="margin-top:8px"><b>Rebates active now (${rb.length})</b>${rb.slice(0, compact ? 3 : 99).map(r => `<div class="mute">${esc(r.brand)}: ${esc(r.offer)} · ends ${fmtDate(new Date(r.ends + "T00:00"))}</div>`).join("")}
+    ${rb.length ? `<div style="margin-top:8px"><b>Rebates active now (${rb.length})</b>${rb.slice(0, compact ? 3 : 99).map(r => `<div class="mute" style="margin-top:4px">${esc(r.brand)}: ${esc(r.offer)} · <b>buy by ${fmtDate(new Date(r.ends + "T00:00"))}</b>
+        <br>How to claim: ${esc(r.how || (G().rebate_how || {})[r.category] || "")} ${r.url ? link("Rebate form", r.url) : ""}</div>`).join("")}
       <div class="mute">${(G().rebate_sources || []).map(x => link(x.name, x.url)).join(" · ")}</div></div>` : ""}
     ${!compact && steps ? `<details><summary>How to stack a purchase</summary><ol class="mute">${steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>` : ""}
     ${!compact && mem.length ? `<details><summary>Memberships</summary><table>${mem.map(m => `<tr><td>${esc(m.name)}<div class="mute">${esc(m.cost)}</div></td><td class="mute">${esc(m.value)}<br><b>${esc(m.verdict)}</b></td></tr>`).join("")}</table></details>` : ""}
@@ -302,31 +393,6 @@ function renderWhere() {
   $("#wq").addEventListener("input", run); run();
 }
 
-function renderCalendar() {
-  const cal = (G().calendar || []).map(e => ({ ...e, d: eventDates(e) }));
-  const cats = [...new Set(cal.map(e => e.category))].sort();
-  const pick = store.get("bd_calcat") || "";
-  const now = cal.filter(e => e.d && (e.d.active || e.d.days <= 45)).sort((a,b) => (a.d.active ? -1 : a.d.days) - (b.d.active ? -1 : b.d.days));
-  const f = e => !pick || e.category === pick;
-  const row = e => `<tr><td>${e.d ? whenLabel(e.d) : `<span class="mute">${esc(e.when)}</span>`}</td>
-    <td><b>${esc(e.event)}</b>${e.general ? ' <span class="mute">(typical)</span>' : ""}<div class="mute">${esc(e.stores)} · ${esc(e.category)}</div></td>
-    <td class="mute">${esc(e.best_for)}</td></tr>`;
-  const thisMonth = new Date().getMonth() + 1;
-  let html = `<div class="card"><div class="top"><span class="name">Shopping calendar</span>
-    <select id="calcat"><option value="">All categories</option>${cats.map(c => `<option ${c===pick?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
-    <div class="mute">Dates are typical yearly patterns — confirm each year. “Typical” rows are general retail patterns; the rest come from your project.</div></div>
-    <div class="card"><div class="name">On now and next 45 days</div><table>${now.filter(f).map(row).join("") || '<tr><td class="mute">Nothing in this category soon.</td></tr>'}</table></div>`;
-  for (let i = 0; i <= 12; i++) {
-    const m = (i === 0 ? 0 : ((thisMonth - 1 + i - 1) % 12) + 1);
-    const ev = cal.filter(e => e.month === m && f(e));
-    if (!ev.length) continue;
-    html += `<div class="card"><details ${m === thisMonth || m === 0 ? "open" : ""}><summary><b>${MONTHS[m]}</b> <span class="mute">(${ev.length})</span></summary>
-      <table>${ev.map(row).join("")}</table></details></div>`;
-  }
-  $("#list").innerHTML = html;
-  $("#calcat").onchange = e => { store.set("bd_calcat", e.target.value); renderCalendar(); };
-}
-
 function renderBigBuys() {
   const bb = G().big_buys || [];
   const types = [...new Set(bb.map(b => b.type))];
@@ -345,83 +411,194 @@ function renderBigBuys() {
 
 function renderRules() {
   const r = G().store_rules || [], m = G().memberships || [];
-  $("#list").innerHTML = r.map(x => `<div class="card"><div class="name">${esc(x.store)}</div><table>
+  $("#list").innerHTML = memCard() + r.map(x => `<div class="card"><div class="name">${esc(x.store)}</div><table>
     <tr><td class="mute">Goal</td><td>${esc(x.goal)}</td></tr><tr><td class="mute">What counts</td><td>${esc(x.counts)}</td></tr>
     <tr><td class="mute">Stacking</td><td>${esc(x.stack)}</td></tr><tr><td class="mute">Watch out</td><td>${esc(x.watch)}</td></tr>
     <tr><td class="mute">Fillers</td><td>${esc(x.fillers)}</td></tr></table></div>`).join("")
     + `<div class="card"><div class="name">Memberships</div><table>${m.map(x => `<tr><td>${esc(x.name)}<div class="mute">${esc(x.category)} · ${esc(x.cost)}</div></td><td class="mute">${esc(x.value)}<br><b>${esc(x.verdict)}</b></td></tr>`).join("")}</table></div>`;
+  bindMem(renderRules);
 }
 
 /* ---------- browse views ---------- */
-function offerRows(offers, unit, stype) {
-  return offers.filter(o => !stype || o.store_type === stype).map(o => `
-    <tr><td>${esc(o.store)}<div class="mute">${esc(o.store_type)}</div></td>
-    <td>${esc(o.product)}${o.note ? `<div class="mute">${esc(o.note)}</div>` : ""}</td>
-    <td class="num">${fmt(o.shelf)}</td>
-    <td class="num">${(o.printed_off||0)+(o.reward_back||0)+(o.manual_off||0) ? "−" + fmt((o.printed_off||0)+(o.reward_back||0)+(o.manual_off||0)) : ""}</td>
-    <td class="num"><b>${fmt(o.net)}</b></td>
-    <td class="num">${pu(o.per_unit, unit)}</td></tr>`).join("");
+
+/* ---------- how to get each price ---------- */
+const HOW = {
+  "store card": "Scan the store's free card or type your phone number at checkout.",
+  "myWalgreens": "Sign in to the Walgreens app or give your phone number at checkout. Walgreens Cash goes into your account for next time.",
+  "ExtraCare": "Scan your ExtraCare card or the CVS app at checkout. ExtraBucks print on the receipt and show in the app for your next trip.",
+  "clip coupon in app": "Clip the coupon in the store's app (CVS, Walgreens, DG, Kroger, Target Circle, mPerks) BEFORE you pay, then check out with your phone number or app barcode.",
+  "mail-in rebate": "The brand pays it back after you buy: keep the receipt (and UPC if asked), then submit the rebate online or by mail before the deadline on the form.",
+  "mPerks": "Clip it in the Meijer app (mPerks) and enter your phone number at checkout.",
+  "Target Circle": "Add the Circle offer in the Target app, then scan the app barcode at checkout.",
+};
+function howSteps(o) {
+  const out = [], t = ((o.note || "") + " " + (o.story || "") + " " + (o.ad || "")).toLowerCase();
+  for (const r of o.req || []) if (HOW[r]) out.push(HOW[r]); else if (/^buy \d/.test(r)) out.push(`This price only counts when you ${r} in one purchase.`);
+  if (/extrabucks/.test(t) && !(o.req || []).includes("ExtraCare")) out.push(HOW.ExtraCare);
+  if (/register reward/.test(t)) out.push("Register Rewards print at the Walgreens register after you pay. Use them on your next purchase (not on the same deal).");
+  if (/walgreens cash/.test(t) && !(o.req || []).includes("myWalgreens")) out.push(HOW.myWalgreens);
+  if (/dg cash|digital coupon/.test(t) && /dollar general/i.test(o.store) && !(o.req || []).includes("clip coupon in app")) out.push("Clip it in the Dollar General app, then give your phone number at checkout.");
+  if (/ibotta/.test(t)) out.push("Activate the offer in the Ibotta app before you shop, then upload or link your receipt.");
+  if (/printed coupon|mfr coupon|manufacturer/.test(t)) out.push("Use the coupon shown in the ad: clip it in the store's app, or bring the paper coupon.");
+  if (o.kind === "regular") out.push(memFor(o.store) && memFor(o.store).required ? `Regular price. Needs your ${memFor(o.store).name}.` : "Regular everyday price — nothing to clip.");
+  if (o.kind === "coupon") out.push("This is an amount off, not a price: clip it in the Dollar General app, pick the item off the shelf, and the coupon comes off at checkout (give your phone number).");
+  if (!out.length) out.push("Sale price in this week's ad — no coupon needed. Just buy it before the end date.");
+  return [...new Set(out)];
 }
-function renderFree(q, stype, all) {
-  const free = DATA.free.filter(f => (!stype || f.store_type === stype) && (!q || JSON.stringify(f).toLowerCase().includes(q)));
-  if (!free.length) return "";
-  return `<div class="card"><div class="top"><span class="name">Free / almost free</span><span class="mute">${free.length} found · net $1 or less after rewards</span></div><table>
-    <tr><th>Store</th><th>Product</th><th class="num">Shelf</th><th class="num">Back/off</th><th class="num">Net</th></tr>
-    ${free.slice(0, all ? 300 : 8).map(f => `<tr><td>${esc(f.store)}<div class="mute">${esc(f.store_type)}</div></td>
-    <td>${esc(f.product)}<div class="mute">${esc(f.note || "")} ${f.valid_to ? "· ends " + f.valid_to : ""}</div></td>
-    <td class="num">${fmt(f.shelf)}</td><td class="num">−${fmt((f.printed_off||0)+(f.reward_back||0))}</td><td class="num"><b>${fmt(f.net)}</b></td></tr>`).join("")}
-    </table>${!all && free.length > 8 ? `<div class="mute" style="margin-top:6px">See the “Free / near free” tab for all ${free.length}.</div>` : ""}</div>`;
+const howHtml = o => `<details><summary>How to get this price</summary><ol class="mute">${howSteps(o).map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>`;
+
+
+function couponsHtml(list, title) {
+  if (!list || !list.length) return "";
+  return `<details ${title ? "" : "open"}><summary>${title || "Coupons to clip this week"} (${list.length})</summary>${list.map(c => {
+    const o = { ...c, kind: "coupon", net: 0, pu: null, note: "", v: c.valid_to };
+    return `<div style="margin-top:6px">${prodCell({ ...o, j: { chips: [] } }, howHtml({ ...o, ad: c.ad }))}</div>`; }).join("")}</details>`;
 }
+
+/* ---------- this week's deals, ranked for you ---------- */
 function renderItems(q, stype, cat) {
   let items = DATA.items.filter(i => (cat === "all" || i.category === cat) && (!q || JSON.stringify(i).toLowerCase().includes(q)));
-  if ($("#sort").value === "name") items.sort((a, b) => a.name.localeCompare(b.name));
-  else items.sort((a, b) => (b.pct_vs_baseline ?? -999) - (a.pct_vs_baseline ?? -999));
-  return items.map(i => {
-    const b = i.best, rows = offerRows(i.offers, i.unit, stype);
+  const rows = items.map(i => {
+    const opts = [...i.offers.map(o => normOffer(o, i.unit)), ...(i.regular || []).map(r => normRegular(r, i))]
+      .filter(o => !stype || o.type === stype || o.kind === "regular");
+    const ranked = rankOptions(opts, i.baseline ? i.baseline.per_unit : null);
+    return { i, ranked, top: ranked.find(x => x.rank === 1) };
+  });
+  if ($("#sort").value === "name") rows.sort((a, b) => a.i.name.localeCompare(b.i.name));
+  else rows.sort((a, b) => ((a.top && a.top.ratio) ?? 9) - ((b.top && b.top.ratio) ?? 9));
+  return rows.map(({ i, ranked, top }) => {
+    const ad = top && top.kind === "ad";
     return `<div class="card">
       <div class="top"><div><span class="name">${esc(i.name)}</span> <span class="cat">${esc(i.category)}</span></div>
-        <div><span class="pill ${pillClass(i.verdict)}">${esc(i.verdict)}</span>
-        ${i.beats_target ? '<span class="pill BUY">under your target</span>' : ""}
-        ${i.at_90d_low ? '<span class="pill low">90-day low</span>' : ""}</div></div>
-      ${b ? `<div class="best"><b>${esc(b.store)}</b> — ${fmt(b.net)} net · ${pu(b.per_unit, i.unit)}
-        ${i.pct_vs_baseline != null ? ` · <b>${i.pct_vs_baseline}%</b> under` : ""}</div>
-        <div class="mute">${esc(b.product)}${b.note ? " · " + esc(b.note) : ""}${b.valid_to ? " · ends " + b.valid_to : ""}</div>`
-        : `<div class="mute best">No weekly-ad deal found.</div>`}
-      <div class="mute">Regular best: ${i.baseline ? `${esc(i.baseline.store)} ${pu(i.baseline.per_unit, i.unit)}` : "not set"}
-        ${i.target ? ` · your target ${pu(i.target, i.unit)}` : ""}
-        ${i.low_90d ? ` · 90-day low ${pu(i.low_90d, i.unit)}` : ""} ${spark(i.history)}</div>
-      ${rows ? `<details><summary>All stores (${i.offers.length})</summary><table>
-        <tr><th>Store</th><th>Product</th><th class="num">Shelf</th><th class="num">Off</th><th class="num">Net</th><th class="num">Per unit</th></tr>
-        ${rows}</table></details>` : ""}
+        <div>${top ? starsHtml(top.ratio) : ""} ${i.at_90d_low ? '<span class="pill low">90-day low</span>' : ""}
+        ${i.beats_target ? '<span class="pill BUY">under your target</span>' : ""}</div></div>
+      ${top ? `<div style="margin-top:8px"><span class="rank">#1 for you:</span> <b>${esc(top.store)}</b> — <b>${fmt(top.j.eff)}</b>${top.pu != null ? ` · ${pu(top.j.effPu, i.unit)}` : ""}
+        ${top.ratio != null ? `<span class="mute"> · ${Math.round((1 - top.ratio) * 100)}% ${top.ratio <= 1 ? "under" : "over"} regular</span>` : ""}
+        ${!ad ? ' <span class="chip warn">no ad deal beats the regular price this week</span>' : ""}</div>
+        <div style="margin-top:6px">${prodCell(top, howHtml(top))}</div>` : `<div class="mute best">No price found this week.</div>`}
+      ${couponsHtml(i.coupons, "Coupons to clip (amount off, no shelf price in the ad)")}
+      <div class="mute" style="margin-top:6px">${i.target ? `Your target ${pu(i.target, i.unit)}` : ""}${i.low_90d ? ` · 90-day low ${pu(i.low_90d, i.unit)}` : ""} ${spark(i.history)}</div>
+      ${ranked.length > 1 ? `<details><summary>All ${ranked.length} options, cheapest for you first</summary><table>
+        <tr><th>#</th><th>Store & product</th><th class="num">You pay</th><th class="num">Per unit</th><th>Rating</th></tr>
+        ${ranked.map(o => `<tr><td class="rank">${o.rank ?? "—"}</td><td><b>${esc(o.store)}</b>${prodCell(o, howHtml(o))}</td>
+          <td class="num">${fmt(o.shelf)}${o.off ? `<div class="mute">−${fmt(o.off)} back/off</div>` : ""}<div><b>${fmt(o.j.eff)}</b></div></td>
+          <td class="num">${o.pu != null ? pu(o.j.effPu, o.unit) : "—"}</td><td>${starsHtml(o.ratio)}</td></tr>`).join("")}
+        </table></details>` : ""}
     </div>`;
   }).join("");
 }
+function renderFree(q, stype, all) {
+  const free = DATA.free.filter(f => (!stype || f.store_type === stype) && (!q || JSON.stringify(f).toLowerCase().includes(q)))
+    .map(f => ({ kind: "ad", store: f.store, product: f.product, shelf: f.shelf, off: (f.printed_off || 0) + (f.reward_back || 0), net: f.net,
+      note: f.note, v: f.valid_to, req: f.req || [], img: f.img || f.image || "", flyer: f.flyer || "", ad: f.ad || "", pu: null }))
+    .map(o => ({ ...o, j: judge(o) })).filter(o => o.j.ok);
+  if (!free.length) return "";
+  return `<div class="card"><div class="top"><span class="name">Free / almost free</span><span class="mute">${free.length} found · $1 or less after rewards</span></div>
+    <table><tr><th>Store & product</th><th class="num">Shelf</th><th class="num">You get back</th><th class="num">Real cost</th></tr>
+    ${free.slice(0, all ? 300 : 6).map(f => `<tr><td><b>${esc(f.store)}</b>${prodCell(f, howHtml(f))}</td>
+      <td class="num">${fmt(f.shelf)}</td><td class="num">−${fmt(f.off)}</td><td class="num"><b>${fmt(f.net)}</b></td></tr>`).join("")}
+    </table>${!all && free.length > 6 ? `<div class="mute" style="margin-top:6px">See “Free stuff” for all ${free.length}.</div>` : ""}</div>`;
+}
 
+/* ---------- real calendar ---------- */
+const CAT_COLORS = {};
+const PALETTE = ["#2c4a7a", "#1f7a4d", "#a23b2a", "#9a6b00", "#6a3d9a", "#00796b", "#c2185b", "#5d4037", "#455a64", "#ef6c00", "#3949ab", "#7cb342", "#8d6e63", "#00838f"];
+const catColor = c => CAT_COLORS[c] || (CAT_COLORS[c] = PALETTE[Object.keys(CAT_COLORS).length % PALETTE.length]);
+function occursOn(e, day) { // day = Date at 00:00
+  if (!e.start) return false;
+  const y = day.getFullYear(), md = x => { const [m, d] = x.split("-").map(Number); return [m, d]; };
+  const [sm, sd] = md(e.start), [em, ed] = md(e.end || e.start);
+  let s = new Date(y, sm - 1, sd), en = new Date(y, em - 1, ed);
+  if (en < s) { if (day >= s) en = new Date(y + 1, em - 1, ed); else s = new Date(y - 1, sm - 1, sd); }
+  return day >= s && day <= en;
+}
+function renderCalendar() {
+  const cal = G().calendar || [];
+  const cats = [...new Set(cal.map(e => e.category))].sort();
+  cats.forEach(catColor);
+  let off = +(store.get("bd_calmon") || 0); const pick = store.get("bd_calcat") || "";
+  const base = new Date(); const first = new Date(base.getFullYear(), base.getMonth() + off, 1);
+  const mName = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const evs = cal.filter(e => e.start && (!pick || e.category === pick));
+  const weekly = cal.filter(e => !e.start && (!pick || e.category === pick));
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const t0 = today0();
+  let cells = "";
+  for (let i = 0; i < first.getDay(); i++) cells += `<div class="day empty"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const day = new Date(first.getFullYear(), first.getMonth(), d);
+    const on = evs.filter(e => occursOn(e, day));
+    const starts = on.filter(e => { const prev = new Date(day); prev.setDate(d - 1); return !occursOn(e, prev) || d === 1; });
+    cells += `<div class="day ${+day === +t0 ? "today" : ""}" data-day="${d}"><div class="dnum">${d}</div>
+      ${on.slice(0, 4).map(e => `<div class="ev" style="background:${catColor(e.category)}" title="${esc(e.event)} — ${esc(e.best_for)}">${starts.includes(e) ? esc(e.event) : "&nbsp;"}</div>`).join("")}
+      ${on.length > 4 ? `<div class="mute" style="font-size:10px">+${on.length - 4} more</div>` : ""}</div>`;
+  }
+  const monthEvents = evs.filter(e => { for (let d = 1; d <= days; d++) if (occursOn(e, new Date(first.getFullYear(), first.getMonth(), d))) return true; return false; })
+    .map(e => ({ ...e, d: eventDates(e) }));
+  $("#list").innerHTML = `
+    <div class="card"><div class="top">
+      <div class="row" style="margin:0"><button class="btn" id="prevm">‹</button><span class="name" style="min-width:150px;text-align:center">${mName}</span><button class="btn" id="nextm">›</button>
+      ${off ? `<button class="btn" id="todaym">Today</button>` : ""}</div>
+      <select id="calcat"><option value="">All categories</option>${cats.map(c => `<option ${c === pick ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+      <div class="legend">${cats.filter(c => !pick || c === pick).map(c => `<span><i style="background:${catColor(c)}"></i>${esc(c)}</span>`).join("")}</div>
+      <div class="cal"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>${cells}</div>
+      <div class="mute" style="margin-top:6px">Tap a day to see its sales. Dates are typical yearly patterns — confirm each year.</div></div>
+    <div class="card" id="daybox"><div class="name">Sales in ${first.toLocaleDateString("en-US", { month: "long" })} (${monthEvents.length})</div>
+      <table>${monthEvents.map(e => `<tr><td><i class="dot" style="background:${catColor(e.category)}"></i></td><td><b>${esc(e.event)}</b>${e.general ? ' <span class="mute">(typical)</span>' : ""}
+        <div class="mute">${esc(e.when)} · ${esc(e.stores)} · ${esc(e.category)}</div><div>${esc(e.best_for)}</div>${e.how ? `<div class="mute">How: ${esc(e.how)}</div>` : ""}</td><td>${whenLabel(e.d)}</td></tr>`).join("") || '<tr><td class="mute">No sales this month for this category.</td></tr>'}</table></div>
+    ${weekly.length ? `<div class="card"><div class="name">Every week / every month</div><table>${weekly.map(e => `<tr><td><b>${esc(e.event)}</b><div class="mute">${esc(e.when)} · ${esc(e.stores)}</div></td><td class="mute">${esc(e.best_for)}</td></tr>`).join("")}</table></div>` : ""}`;
+  $("#prevm").onclick = () => { store.set("bd_calmon", off - 1); renderCalendar(); };
+  $("#nextm").onclick = () => { store.set("bd_calmon", off + 1); renderCalendar(); };
+  if ($("#todaym")) $("#todaym").onclick = () => { store.set("bd_calmon", 0); renderCalendar(); };
+  $("#calcat").onchange = e => { store.set("bd_calcat", e.target.value); renderCalendar(); };
+  document.querySelectorAll(".day[data-day]").forEach(el => el.onclick = () => {
+    const day = new Date(first.getFullYear(), first.getMonth(), +el.dataset.day);
+    const on = evs.filter(e => occursOn(e, day)).map(e => ({ ...e, d: eventDates(e) }));
+    $("#daybox").innerHTML = `<div class="top"><span class="name">${day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span><a href="#" id="allm">Show whole month</a></div>
+      <table>${on.map(e => `<tr><td><i class="dot" style="background:${catColor(e.category)}"></i></td><td><b>${esc(e.event)}</b><div class="mute">${esc(e.stores)} · ${esc(e.category)}</div><div>${esc(e.best_for)}</div></td><td>${whenLabel(e.d)}</td></tr>`).join("") || '<tr><td class="mute">No dated sales this day. Weekly ads still run every week.</td></tr>'}</table>`;
+    $("#allm").onclick = ev => { ev.preventDefault(); renderCalendar(); };
+    $("#daybox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+}
+
+const HELP = {
+  plan: "Type your shopping list. You get the cheapest store for each item — counting coupons, rewards and your memberships — with pictures, the ad and links.",
+  deals: "Every item you buy regularly, with this week's #1 option for you and all other stores ranked. Tap “How to get this price” for the steps.",
+  where: "For things that aren't in weekly ads (ammo, tires, clothes, gear): the best stores, the next sale and rebates — with how to claim them.",
+  calendar: "Every recurring sale on a real calendar. Switch months with ‹ › and pick a category.",
+  bigbuys: "Your one-time buys with target prices and the next sale to wait for.",
+  free: "Things that come out free or almost free after coupons and rewards this week.",
+  rules: "How coupons and rewards work at each store, and your memberships.",
+};
 function render() {
   if (!DATA) return;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.c === view));
+  $("#help").textContent = HELP[view] || "";
   const special = { plan: renderPlan, where: renderWhere, calendar: renderCalendar, bigbuys: renderBigBuys, rules: renderRules };
   $("#filters").style.display = special[view] ? "none" : "flex";
+  $("#cat").style.display = view === "deals" ? "" : "none";
+  $("#sort").style.display = view === "deals" ? "" : "none";
   if (special[view]) return special[view]();
   const q = $("#q").value.trim().toLowerCase(), stype = $("#stype").value;
-  let html = "";
-  if (view === "free") html = renderFree(q, stype, true);
-  else { if (view === "all") html += renderFree(q, stype, false); html += renderItems(q, stype, view); }
-  $("#list").innerHTML = html || `<div class="card mute">Nothing matches.</div>`;
+  const html = view === "free" ? renderFree(q, stype, true) : renderItems(q, stype, $("#cat").value);
+  $("#list").innerHTML = (view === "deals" ? memCard() : "") + (html || `<div class="card mute">Nothing matches.</div>`);
+  bindMem(render);
 }
 
 fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
   DATA = d;
   $("#updated").textContent = `Updated ${d.updated} · ZIP ${d.zip} · ${d.items.length} items tracked · ${(d.catalog||[]).length} ad items this week` + (d.errors?.length ? ` · ${d.errors.length} search errors` : "");
   const cats = [...new Set(d.items.map(i => i.category))];
-  const tabs = [["plan","Plan my list"],["where","Where to buy"],["calendar","Sales calendar"],["bigbuys","Big buys"],["all","All weekly deals"],...cats.map(c=>[c,c]),["free","Free / near free"],["rules","Store rules"]];
+  $("#cat").innerHTML += cats.map(c => `<option>${esc(c)}</option>`).join("");
+  const tabs = [["plan","Shopping list"],["deals","This week's deals"],["where","Where to buy"],["calendar","Sales calendar"],["bigbuys","Big buys"],["free","Free stuff"],["rules","Rules & memberships"]];
   $("#tabs").innerHTML = tabs.map(([c,l]) => `<button class="tab" data-c="${esc(c)}">${esc(l)}</button>`).join("");
-  $("#tabs").onclick = e => { if (!e.target.dataset.c) return; view = e.target.dataset.c; render(); };
+  $("#tabs").onclick = e => { if (!e.target.dataset.c) return; view = e.target.dataset.c; store.set("bd_view", view); render(); window.scrollTo(0, 0); };
+  view = store.get("bd_view") || "plan";
   const types = new Set(); d.items.forEach(i => i.offers.forEach(o => types.add(o.store_type))); d.free.forEach(f => types.add(f.store_type));
   $("#stype").innerHTML += [...types].sort().map(t => `<option>${esc(t)}</option>`).join("");
   render();
 }).catch(() => $("#updated").textContent = "No data yet — run the 'Update deals' workflow once on GitHub.");
-["#q", "#stype", "#sort"].forEach(s => $(s).addEventListener("input", render));
+["#q", "#stype", "#sort", "#cat"].forEach(s => $(s).addEventListener("input", render));
 </script>
 </body>
 </html>

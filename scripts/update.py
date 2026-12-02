@@ -121,13 +121,19 @@ def parse_deal(item):
 
     # "2/$5" style multi-buy
     qty = 1
-    m = (re.search(r"^\s*(\d+)\s*/\s*$", pre)
+    m = (re.search(r"^\s*(\d+)\s*(?:/|for)\s*\$?\s*$", pre)
          or re.search(r"\b(\d+)\s*(?:/|for)\s*\$?\s*\d", blob))
     if m and price is not None:
         qty = int(m.group(1))
         price = price / qty
 
     coupon, reward, notes = 0.0, 0.0, []
+    mir = re.search(r"after\s*\$(\d+(?:\.\d{1,2})?)\s*mail-?in rebate", blob)
+    if mir and price is not None:
+        rebate = float(mir.group(1))
+        price += rebate          # what you pay at the register
+        reward += rebate         # comes back by mail
+        notes.append(f"price shown is after a ${rebate:g} mail-in rebate (pay ${price:g} at the register)")
     coupon_match = re.search(
         r"\$(\d+(?:\.\d{1,2})?)\s*(?:off|on)\s*(\d+)\b[^+;]{0,50}\bcoupon\b", blob)
     if coupon_match:
@@ -151,6 +157,11 @@ def parse_deal(item):
             reward_qty = max(math.ceil(threshold / price), 1)
             reward = reward_total / reward_qty
             notes.append(f"spend ${threshold:g}, get ${reward_total:g} {spend_first.group(3).strip()} (~${reward:g}/item)")
+        elif (rs := re.search(rf"(?:earn|get)\s*\$(\d+(?:\.\d{{1,2}})?)\s*[^;+]{{0,30}}?({reward_words})[^;+]{{0,30}}?spend\s*\$(\d+(?:\.\d{{1,2}})?)", blob)) and price:
+            reward_total, threshold = float(rs.group(1)), float(rs.group(3))
+            reward_qty = max(math.ceil(threshold / price), 1)
+            reward = reward_total / reward_qty
+            notes.append(f"spend ${threshold:g}, get ${reward_total:g} {rs.group(2).strip()} (~${reward:g}/item if you hit ${threshold:g})")
         else:
             generic = re.search(rf"(?:get|earn)?\s*\$(\d+(?:\.\d{{1,2}})?)\s*({reward_words})", blob)
             if generic:
@@ -168,6 +179,62 @@ def parse_deal(item):
         notes.append(story.strip()[:80])
     return price, coupon, reward, "; ".join(notes)
 
+
+
+def coupon_only(a):
+    """Dollar General's coupon page lists the coupon amount where the price goes."""
+    story = (a.get("sale_story") or "").strip().lower()
+    post = (a.get("post_price_text") or "").lower()
+    return ("dollar general" in (a.get("merchant_name") or "").lower()
+            and re.fullmatch(r"dg digital coupons?", story) is not None and "final price" not in post)
+
+
+def coupon_entry(a, types):
+    amt = a.get("current_price")
+    try:
+        amt = float(amt)
+    except (TypeError, ValueError):
+        amt = None
+    post = (a.get("post_price_text") or "").strip()
+    d = ad_details(a)
+    return {"store": (a.get("merchant_name") or "").strip(), "store_type": store_type(a.get("merchant_name"), types),
+            "product": a.get("name") or "", "amount": amt,
+            "ad": (f"${amt:g} off" if amt else "coupon") + (f" {post.lower()}" if post else ""),
+            "valid_to": (a.get("valid_to") or "")[:10], "img": d["img"], "flyer": d["flyer"], "req": ["clip coupon in app"] + [r for r in d["req"] if r.startswith("buy ")]}
+
+def ad_details(a):
+    """Exact ad wording, what the price requires, and links back to the source."""
+    pre = (a.get("pre_price_text") or "").strip()
+    post = (a.get("post_price_text") or "").strip()
+    story = (a.get("sale_story") or "").strip()
+    price = a.get("current_price")
+    price_txt = f"${float(price):.2f}" if isinstance(price, (int, float)) or (isinstance(price, str) and re.fullmatch(r"\d+(\.\d+)?", price or "")) else (str(price or "")).strip()
+    ad = " ".join(x for x in [pre, price_txt, post] if x)
+    blob = " ".join([pre, post, story]).lower()
+    req = []
+    if re.search(r"with (?:store |kroger |advantage )?card|card price", blob):
+        req.append("store card")
+    if "mywalgreens" in blob:
+        req.append("myWalgreens")
+    if "extracare" in blob or "extrabucks" in blob:
+        req.append("ExtraCare")
+    if re.search(r"digital coupon|with coupon|clip", blob):
+        req.append("clip coupon in app")
+    if "mperks" in blob:
+        req.append("mPerks")
+    if "circle" in blob:
+        req.append("Target Circle")
+    m = re.search(r"(?:when you )?buy\s*(\d+)(?:\s*or more)?|(\d+)\s*or more", blob)
+    if m and int(m.group(1) or m.group(2)) > 1:
+        req.append(f"buy {m.group(1) or m.group(2)}")
+    if "mail-in rebate" in blob or "mail in rebate" in blob:
+        req.append("mail-in rebate")
+    fid = a.get("flyer_id")
+    return {
+        "ad": ad, "story": story[:140], "req": req,
+        "img": a.get("clean_image_url") or a.get("image_url") or "",
+        "flyer": f"https://flipp.com/en-us/flyer/{fid}?postal_code=43213" if fid else "",
+    }
 
 # ---------- helpers ----------
 def load_json(p, default):
@@ -225,7 +292,7 @@ def compact(a, shelf, off, net, note, types):
     return {"s": merchant, "t": store_type(merchant, types), "n": a.get("name") or "",
             "p": round(shelf, 2), "o": round(off, 2), "net": round(net, 2),
             "note": note, "post": (a.get("post_price_text") or "").strip(),
-            "v": (a.get("valid_to") or "")[:10]}
+            "v": (a.get("valid_to") or "")[:10], **ad_details(a)}
 
 
 def build(search_fn=flipp_search, pause=1.0):
@@ -246,6 +313,7 @@ def build(search_fn=flipp_search, pause=1.0):
 
     out_items, free_finds, errors = [], [], []
     catalog = {}
+    coupons_all = {}
     cache = {}
 
     def search(term):
@@ -270,7 +338,10 @@ def build(search_fn=flipp_search, pause=1.0):
 
     def add_catalog(a):
         key = ((a.get("merchant_name") or "").strip(), a.get("name"))
-        if key in catalog:
+        if key in catalog or key in coupons_all:
+            return
+        if coupon_only(a):
+            coupons_all[key] = coupon_entry(a, types)
             return
         shelf, printed_off, reward, note = parse_deal(a)
         if shelf is None:
@@ -283,10 +354,14 @@ def build(search_fn=flipp_search, pause=1.0):
         ex_words = list(w.get("must_not_include", [])) + list(cat_ex.get(w["category"], []))
         ads = search(w["search"])
 
-        offers = []
+        offers, item_coupons = [], []
         for a in ads:
             add_catalog(a)
             name = a.get("name") or ""
+            if coupon_only(a):
+                if all(k.lower() in name.lower() for k in w.get("must_include", [])) and not has_word(name, ex_words):
+                    item_coupons.append(coupon_entry(a, types))
+                continue
             if any(k.lower() not in name.lower() for k in w.get("must_include", [])):
                 continue
             if has_word(name, ex_words):
@@ -320,7 +395,7 @@ def build(search_fn=flipp_search, pause=1.0):
                 "per_unit": round(net / size, 4) if size else None,
                 "note": "; ".join(filter(None, [note] + [r["offer"] for r in mine])),
                 "valid_to": (a.get("valid_to") or "")[:10],
-                "image": a.get("clean_image_url") or a.get("image_url"),
+                **ad_details(a),
             })
             if shelf > 0 and net <= 0.5:
                 free_finds.append({"item": w["name"], **offers[-1]})
@@ -370,7 +445,7 @@ def build(search_fn=flipp_search, pause=1.0):
             "pct_vs_baseline": pct, "verdict": verdict, "low_90d": low90,
             "beats_target": bool(best and best.get("per_unit") and target and best["per_unit"] <= target),
             "at_90d_low": bool(best and best.get("per_unit") and low90 and best["per_unit"] <= low90 * 1.02),
-            "offers": offers[:25],
+            "offers": offers[:25], "coupons": item_coupons[:10],
             "history": history[w["name"]],
         })
 
@@ -397,16 +472,19 @@ def build(search_fn=flipp_search, pause=1.0):
             free_finds.append({"item": "(scan)", "store": c["s"], "store_type": c["t"],
                                "product": c["n"], "shelf": c["p"], "printed_off": 0,
                                "reward_back": c["o"], "net": c["net"], "note": c["note"],
-                               "valid_to": c["v"]})
+                               "valid_to": c["v"], "img": c.get("img", ""), "flyer": c.get("flyer", ""),
+                               "ad": c.get("ad", ""), "req": c.get("req", [])})
     free_finds.sort(key=lambda f: f["net"])
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         "updated": datetime.now().isoformat(timespec="minutes"),
         "zip": zip_code, "my_stores": my_stores,
+        "memberships": stores_cfg.get("memberships", {}), "search": stores_cfg.get("search", {}),
         "items": out_items, "free": free_finds,
         "guide": load_json(DATA / "guide.json", {}),
         "catalog": sorted(catalog.values(), key=lambda c: c["n"].lower()),
+        "coupons": sorted(coupons_all.values(), key=lambda c: c["product"].lower()),
         "errors": errors,
     }, separators=(",", ":")))
     HISTORY.write_text(json.dumps(history, indent=1))
