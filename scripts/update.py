@@ -265,6 +265,39 @@ def store_type(name, types):
     return "other"
 
 
+def flipp_raw(term, zip_code):
+    q = urllib.parse.urlencode({"locale": "en-us", "postal_code": zip_code, "q": term})
+    req = urllib.request.Request(f"{FLIPP}?{q}", headers=UA)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def first_image(d):
+    for k in ("clean_image_url", "image_url", "image", "large_image_url", "thumbnail_url"):
+        if d.get(k):
+            return d[k]
+    for k, v in d.items():
+        if "image" in k and isinstance(v, str) and v.startswith("http"):
+            return v
+    return ""
+
+
+def product_image(product, store, zip_code):
+    """Store's own product picture for a regular-price item, from Flipp's online listings."""
+    try:
+        d = flipp_raw(product, zip_code)
+    except Exception:
+        return ""
+    words_ = [w for w in re.findall(r"[a-z]+", product.lower()) if len(w) > 2][:4]
+    pools = (d.get("ecom_items") or []) + (d.get("items") or [])
+    def score(it):
+        name = (it.get("name") or "").lower()
+        m = (it.get("merchant") or it.get("merchant_name") or "").lower()
+        return (store.lower().split()[0] in m) * 3 + sum(w in name for w in words_)
+    best = sorted([it for it in pools if first_image(it)], key=score, reverse=True)
+    return first_image(best[0]) if best and score(best[0]) >= 2 else ""
+
+
 def flipp_search(term, zip_code):
     q = urllib.parse.urlencode({"locale": "en-us", "postal_code": zip_code, "q": term})
     req = urllib.request.Request(f"{FLIPP}?{q}", headers=UA)
@@ -325,10 +358,16 @@ def build(search_fn=flipp_search, pause=1.0):
             acao = r.headers.get("Access-Control-Allow-Origin")
         live_ok = acao in ("*", "https://jonny441.github.io")
         print(f"CORS check: Access-Control-Allow-Origin={acao!r} -> live search {'OK' if live_ok else 'not allowed'}")
+        try:
+            eco = flipp_raw("colgate toothpaste", zip_code).get("ecom_items") or []
+            print(f"ecom items: {len(eco)}; sample keys: {sorted(eco[0].keys())[:25] if eco else []}")
+        except Exception as e:
+            print(f"ecom check failed: {e}")
     except Exception as e:
         print(f"CORS check failed: {e}")
     catalog = {}
     coupons_all = {}
+    img_cache = load_json(DATA / "images.json", {})
     cache = {}
 
     def search(term):
@@ -427,6 +466,12 @@ def build(search_fn=flipp_search, pause=1.0):
                                 "per_unit": round(price / size, 4), "checked": b.get("checked", "")})
             except (ValueError, ZeroDivisionError, KeyError):
                 continue
+        for r in regular:
+            key = f"{r['store']}|{r['product']}"
+            if key not in img_cache and search_fn is flipp_search:
+                img_cache[key] = product_image(r["product"] or w["name"], r["store"], zip_code)
+                time.sleep(pause)
+            r["img"] = img_cache.get(key, "")
         regular.sort(key=lambda r: r["per_unit"])
         base_best = regular[0] if regular else None
         target = w.get("target")
@@ -503,6 +548,8 @@ def build(search_fn=flipp_search, pause=1.0):
         "errors": errors,
     }, separators=(",", ":")))
     HISTORY.write_text(json.dumps(history, indent=1))
+    (DATA / "images.json").write_text(json.dumps({k: v for k, v in img_cache.items() if v}, indent=1))
+    print(f"product pictures for regular prices: {sum(1 for v in img_cache.values() if v)} of {len(img_cache)}")
     print(f"wrote {len(out_items)} items, {len(catalog)} catalog ads, "
           f"{len(free_finds)} free/near-free, {len(errors)} errors")
     return 0

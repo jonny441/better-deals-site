@@ -102,6 +102,14 @@
   @media (max-width:560px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px } .tile { padding:8px; aspect-ratio:auto } .tile img, .tile .noimg { min-height:0; height:100px }
     .tile .tt { font-size:13px } .tile .tp { font-size:16px } .tile .tb .chip:nth-child(n+3) { display:none } .tile.static img, .tile.static .noimg { height:110px } }
   @media (max-width:760px) { .calwrap.three { grid-template-columns:1fr } }
+  .storetile { aspect-ratio:auto; min-height:210px; text-decoration:none }
+  .storetile .logo { position:relative; height:72px; display:flex; align-items:center; justify-content:center; background:#fff; border-radius:8px }
+  .storetile .logo img { width:48px; height:48px; object-fit:contain; position:relative; z-index:1 } .storetile .logo span { position:absolute; font-weight:800; color:#2c4a7a; font-size:22px }
+  .storetile .logo img + span { display:none } .calwrap > * { min-width:0 } .storetile .ts { color:var(--mute); font-size:12.5px; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden }
+  .wherewrap.three { grid-template-columns:240px minmax(0,1fr) 300px }
+  .wherewrap .tiles { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)) }
+  @media (max-width:1150px) { .wherewrap.three { grid-template-columns:220px minmax(0,1fr) } .wherewrap.three > :last-child { grid-column:1 / -1 } }
+  @media (max-width:760px) { .wherewrap.three { grid-template-columns:1fr } .wherewrap .side { display:none } .wherewrap .tiles { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 </style>
 </head>
 <body>
@@ -171,7 +179,7 @@ function normOffer(o, unit) {
 }
 function normRegular(r, it) {
   return { kind: "regular", store: r.store, type: "regular price", product: r.product || it.name, shelf: r.price, off: 0, net: r.price,
-    size: r.size, pu: r.per_unit, unit: it.unit, note: `Regular price, checked ${r.checked}`, req: [], img: "", flyer: "", ad: `$${Number(r.price).toFixed(2)} regular` };
+    size: r.size, pu: r.per_unit, unit: it.unit, note: `Regular price, checked ${r.checked}`, req: [], img: r.img || "", flyer: "", ad: `$${Number(r.price).toFixed(2)} regular` };
 }
 function rankOptions(opts, refPu) {
   const j = opts.map(o => ({ ...o, j: judge(o) }));
@@ -852,11 +860,50 @@ function renderCalendar() {
   bestCard.classList.add("bestside"); wrap.insertBefore(bestCard, main); wrap.classList.add("three");
 }
 
+/* ---------- Where to buy: categories | store tiles | sales & rebates ---------- */
+function logoOf(url) { try { return url ? `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=128` : ""; } catch (e) { return ""; } }
+function renderWhere() {
+  const all = G().where_to_buy || [];
+  const q = store.get("bd_where") || "";
+  const shown = q ? guideMatch(q) : all;
+  let pick = store.get("bd_wcat") || "";
+  if (!shown.some(c => c.name === pick)) pick = (shown[0] || all[0] || {}).name || "";
+  const cat = all.find(c => c.name === pick);
+  const ev = cat ? eventsFor(cat).slice(0, 5) : [], rb = cat ? activeRebates(cat) : [];
+  const steps = cat && cat.rebate_category ? (G().stack_steps || {}).Outdoor : (G().stack_steps || {}).Online;
+  const mem = (G().memberships || []).filter(m => cat && ((cat.rebate_category && m.category === "Outdoor") || (cat.name.startsWith("Clothing") && m.category === "Clothing")));
+  $("#list").innerHTML = `
+    <div class="card"><div class="row" style="margin:0"><input id="wq" placeholder="What are you shopping for? (ammo, tires, jacket, cologne, laptop…)" value="${esc(q)}">
+      ${q ? `<button class="btn" id="wclear">Show all</button>` : ""}
+      <select id="wcatm" class="mobile-only">${shown.map(c => `<option ${c.name === pick ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+      ${q && !shown.length ? `<div class="mute" style="margin-top:6px">No category for “${esc(q)}” yet — try the Shopping list, it searches every store's ads.</div>` : ""}</div>
+    <div class="calwrap three wherewrap">
+      <div class="card side"><div class="name">Categories</div><div class="mute" style="font-size:12px">${q ? `Matching “${esc(q)}”` : "Pick one"}</div><div class="cats">
+        ${shown.map(c => `<button class="catbtn ${c.name === pick ? "on" : ""}" data-wcat="${esc(c.name)}"><span>${esc(c.name)}</span><span class="n">${c.stores.length}</span></button>`).join("")}</div></div>
+      <div style="display:grid;gap:10px;align-content:start">${cat ? `
+        <div class="card"><div class="name" style="font-size:18px">${esc(cat.name)}</div><div class="mute" style="margin-top:4px">${esc(cat.tip || "")}</div></div>
+        <div class="tiles">${cat.stores.map(st => `<a class="tile storetile" ${st.url ? `href="${esc(st.url)}" target="_blank" rel="noopener"` : ""}>
+          <div class="logo">${st.url ? `<img loading="lazy" src="${esc(logoOf(st.url))}" alt="" onerror="this.nextElementSibling.style.display='block';this.remove()">` : ""}<span>${esc(st.name.split(/[ (/]/)[0].slice(0, 2).toUpperCase())}</span></div>
+          <div class="tt">${esc(st.name)}</div><div class="ts">${esc(st.best_for)}</div><div class="tb">${st.url ? `<span class="btn small">Visit site ↗</span>` : '<span class="chip">In store</span>'}</div></a>`).join("")}</div>
+        ${steps ? `<div class="card"><div class="name">How to stack a purchase</div><ol class="mute">${steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}` : ""}</div>
+      <div style="display:grid;gap:10px;align-content:start">
+        <div class="card"><div class="name">Next sales</div>${ev.length ? ev.map(e => `<div class="best1" style="margin-top:8px;border-left-color:${catColor(e.category)}"><div class="t">${esc(e.event)}</div><div class="s">${esc(e.stores)}</div><div style="font-size:13px;margin:3px 0">${esc(e.best_for)}</div>${whenLabel(e.d)}</div>`).join("") : '<div class="mute">No dated sales for this category — check the store sites anytime.</div>'}</div>
+        ${rb.length ? `<div class="card"><div class="name">Rebates active now (${rb.length})</div>${rb.map(r => `<div style="margin-top:8px;font-size:13px"><b>${esc(r.brand)}</b>: ${esc(r.offer)}<div class="mute">Buy by ${fmtDate(new Date(r.ends + "T00:00"))} · ${r.url ? link("rebate form", r.url) : ""}</div></div>`).join("")}
+          <details><summary>How to claim</summary><div class="mute">${esc((G().rebate_how || {})[cat.rebate_category] || "")}</div></details></div>` : ""}
+        ${mem.length ? `<div class="card"><div class="name">Memberships</div>${mem.map(m => `<div style="margin-top:8px;font-size:13px"><b>${esc(m.name)}</b> <span class="mute">${esc(m.cost)}</span><div class="mute">${esc(m.value)}</div><div>${esc(m.verdict)}</div></div>`).join("")}</div>` : ""}
+      </div></div>`;
+  const setQ = v => { store.set("bd_where", v); renderWhere(); const i = $("#wq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  let tmr; $("#wq").oninput = e => { clearTimeout(tmr); tmr = setTimeout(() => setQ(e.target.value.trim()), 350); };
+  if ($("#wclear")) $("#wclear").onclick = () => setQ("");
+  document.querySelectorAll("[data-wcat]").forEach(b => b.onclick = () => { store.set("bd_wcat", b.dataset.wcat); renderWhere(); });
+  $("#wcatm").onchange = e => { store.set("bd_wcat", e.target.value); renderWhere(); };
+}
+
 const HELP = {
   plan: "Type your shopping list. You get the cheapest store for each item — counting coupons, rewards, your memberships and your cards — with pictures, the ad and links.",
   deals: "Everyday items ranked for you. Tap a square for every store, coupons and how to get the price.",
   watch: "Add things you want to buy. See deals now, where they're sold and the best time to buy.",
-  where: "For things that aren't in weekly ads (ammo, tires, clothes, gear): the best stores, the next sale and rebates — with how to claim them.",
+  where: "Categories on the left, the best stores in the middle, the next sales and rebates on the right. Search to jump to a category.",
   calendar: "Best sales of the month on the left, the calendar in the middle, categories on the right. Switch months with Prev / Next.",
   free: "Free or almost free after coupons and rewards this week, plus coupons to clip.",
   rules: "Tick your credit cards, cash-back apps and store memberships — every ranking uses them.",
@@ -866,7 +913,7 @@ function render() {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.c === view));
   $("#help").textContent = HELP[view] || "";
   const special = { plan: renderPlan, where: renderWhere, calendar: renderCalendar, watch: renderWatch, rules: renderRules };
-  document.body.classList.toggle("wide", view === "calendar");
+  document.body.classList.toggle("wide", view === "calendar" || view === "where");
   document.body.classList.toggle("tilesview", view === "deals" || view === "free");
   $("#filters").style.display = special[view] ? "none" : "flex";
   $("#cat").style.display = view === "deals" ? "" : "none";
