@@ -531,6 +531,11 @@
    "d": "2026-11-28",
    "pu": 0.0556,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-02",
+   "pu": 0.3328,
+   "store": "Menards"
   }
  ],
  "Deodorant": [
@@ -991,8 +996,8 @@
   },
   {
    "d": "2026-12-02",
-   "pu": 0.237,
-   "store": "Meijer"
+   "pu": 0.1809,
+   "store": "Menards"
   }
  ],
  "All-purpose cleaner": [
