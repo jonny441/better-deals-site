@@ -415,7 +415,12 @@
         "patagonia",
         "columbia",
         "fleece",
-        "rain jacket"
+        "rain jacket",
+        "leather boots",
+        "chelsea boots",
+        "dress shoes",
+        "loafers",
+        "walker"
       ],
       "tip": "Check UNiDAYS and Student Beans with your CSCC email first (Nike up to 40%, Gymshark 12%). Off-price stores are best on new-shipment days.",
       "stores": [
@@ -453,6 +458,11 @@
           "name": "Goodwill / Ohio Thrift",
           "url": "https://www.goodwillcolumbus.org",
           "best_for": "Color-tag sales; Goodwill Outlet"
+        },
+        {
+          "name": "Walker Vietnam",
+          "url": "https://www.walkervn.com/",
+          "best_for": "Made-in-Vietnam leather boots and dress shoes (Chelsea, zip, harness boots, loafers, derbies); lifetime warranty; weekly sale program. Free shipping is inside Vietnam only — check international shipping and duties before ordering to the US."
         }
       ]
     },
