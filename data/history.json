@@ -97,8 +97,8 @@
   },
   {
    "d": "2026-12-08",
-   "pu": 0.3261,
-   "store": "CVS Pharmacy"
+   "pu": 0.2381,
+   "store": "Giant Eagle"
   }
  ],
  "Mouthwash": [
@@ -248,6 +248,11 @@
    "d": "2026-12-02",
    "pu": 84.99,
    "store": "Sam's Club"
+  },
+  {
+   "d": "2026-12-08",
+   "pu": 1.0,
+   "store": "Giant Eagle"
   }
  ],
  "Floss": [
@@ -1231,8 +1236,8 @@
   },
   {
    "d": "2026-12-08",
-   "pu": 0.1809,
-   "store": "Menards"
+   "pu": 0.1333,
+   "store": "Giant Eagle"
   }
  ],
  "All-purpose cleaner": [
