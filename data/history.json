@@ -99,6 +99,11 @@
    "d": "2026-12-08",
    "pu": 0.2381,
    "store": "Giant Eagle"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 0.2381,
+   "store": "Giant Eagle"
   }
  ],
  "Mouthwash": [
@@ -253,6 +258,11 @@
    "d": "2026-12-08",
    "pu": 1.0,
    "store": "Giant Eagle"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 1.0,
+   "store": "Giant Eagle"
   }
  ],
  "Floss": [
@@ -395,6 +405,11 @@
    "d": "2026-12-08",
    "pu": 0.2373,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 0.2373,
+   "store": "CVS Pharmacy"
   }
  ],
  "Conditioner": [
@@ -495,6 +510,11 @@
   },
   {
    "d": "2026-12-08",
+   "pu": 0.2373,
+   "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-10",
    "pu": 0.2373,
    "store": "CVS Pharmacy"
   }
@@ -599,6 +619,11 @@
    "d": "2026-12-08",
    "pu": 0.0556,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 0.0556,
+   "store": "Dollar General"
   }
  ],
  "Body lotion": [
@@ -664,6 +689,11 @@
   },
   {
    "d": "2026-12-08",
+   "pu": 0.3328,
+   "store": "Menards"
+  },
+  {
+   "d": "2026-12-10",
    "pu": 0.3328,
    "store": "Menards"
   }
@@ -748,6 +778,11 @@
    "d": "2026-12-08",
    "pu": 1.8868,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 1.8868,
+   "store": "Dollar General"
   }
  ],
  "Bar soap": [
@@ -828,6 +863,11 @@
   },
   {
    "d": "2026-12-08",
+   "pu": 1.8317,
+   "store": "Meijer"
+  },
+  {
+   "d": "2026-12-10",
    "pu": 1.8317,
    "store": "Meijer"
   }
@@ -932,6 +972,11 @@
    "d": "2026-12-08",
    "pu": 0.0625,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 0.0625,
+   "store": "Dollar General"
   }
  ],
  "Paper towels": [
@@ -1014,6 +1059,11 @@
    "d": "2026-12-08",
    "pu": 0.7917,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 0.7917,
+   "store": "Dollar General"
   }
  ],
  "Toilet paper": [
@@ -1031,6 +1081,11 @@
   },
   {
    "d": "2026-12-08",
+   "pu": 0.2079,
+   "store": "Meijer"
+  },
+  {
+   "d": "2026-12-10",
    "pu": 0.2079,
    "store": "Meijer"
   }
@@ -1133,6 +1188,11 @@
   },
   {
    "d": "2026-12-08",
+   "pu": 0.1607,
+   "store": "Lowe's"
+  },
+  {
+   "d": "2026-12-10",
    "pu": 0.1607,
    "store": "Lowe's"
   }
@@ -1238,6 +1298,11 @@
    "d": "2026-12-08",
    "pu": 0.1333,
    "store": "Giant Eagle"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 0.1333,
+   "store": "Giant Eagle"
   }
  ],
  "All-purpose cleaner": [
@@ -1333,6 +1398,11 @@
   },
   {
    "d": "2026-12-08",
+   "pu": 0.1461,
+   "store": "Meijer"
+  },
+  {
+   "d": "2026-12-10",
    "pu": 0.1461,
    "store": "Meijer"
   }
@@ -1432,6 +1502,11 @@
    "d": "2026-12-08",
    "pu": 0.0699,
    "store": "Meijer"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 0.0932,
+   "store": "CVS Pharmacy"
   }
  ],
  "Creatine": [],
@@ -1549,6 +1624,11 @@
    "d": "2026-12-08",
    "pu": 1.18,
    "store": "Kroger"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 3.0,
+   "store": "Kroger"
   }
  ],
  "Chicken breast": [
@@ -1646,6 +1726,11 @@
    "d": "2026-12-08",
    "pu": 1.79,
    "store": "Fresh Thyme Market"
+  },
+  {
+   "d": "2026-12-10",
+   "pu": 4.99,
+   "store": "Giant Eagle"
   }
  ],
  "Frozen berries": [],
@@ -1744,6 +1829,11 @@
   },
   {
    "d": "2026-12-08",
+   "pu": 2.6333,
+   "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-10",
    "pu": 2.6333,
    "store": "Dollar General"
   }
