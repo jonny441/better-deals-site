@@ -154,6 +154,11 @@
    "d": "2026-12-20",
    "pu": 0.1633,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-21",
+   "pu": 0.1633,
+   "store": "CVS Pharmacy"
   }
  ],
  "Mouthwash": [
@@ -348,6 +353,11 @@
    "d": "2026-12-20",
    "pu": 0.0167,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-21",
+   "pu": 0.0167,
+   "store": "Dollar General"
   }
  ],
  "Floss": [
@@ -388,6 +398,11 @@
   },
   {
    "d": "2026-12-20",
+   "pu": 0.0167,
+   "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-21",
    "pu": 0.0167,
    "store": "Dollar General"
   }
@@ -550,6 +565,11 @@
    "d": "2026-12-20",
    "pu": 0.3167,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-21",
+   "pu": 0.3167,
+   "store": "CVS Pharmacy"
   }
  ],
  "Conditioner": [
@@ -705,6 +725,11 @@
   },
   {
    "d": "2026-12-20",
+   "pu": 0.3167,
+   "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-21",
    "pu": 0.3167,
    "store": "CVS Pharmacy"
   }
@@ -1377,6 +1402,11 @@
    "d": "2026-12-20",
    "pu": 0.0862,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-21",
+   "pu": 0.0862,
+   "store": "Dollar General"
   }
  ],
  "Paper towels": [
@@ -1514,6 +1544,11 @@
    "d": "2026-12-20",
    "pu": 1.1583,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-21",
+   "pu": 1.1583,
+   "store": "Dollar General"
   }
  ],
  "Toilet paper": [
@@ -1616,6 +1651,11 @@
   },
   {
    "d": "2026-12-20",
+   "pu": 0.163,
+   "store": "Menards"
+  },
+  {
+   "d": "2026-12-21",
    "pu": 0.163,
    "store": "Menards"
   }
@@ -1773,6 +1813,11 @@
   },
   {
    "d": "2026-12-20",
+   "pu": 0.275,
+   "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-21",
    "pu": 0.275,
    "store": "Dollar General"
   }
@@ -2065,6 +2110,11 @@
    "d": "2026-12-20",
    "pu": 0.065,
    "store": "Home Depot"
+  },
+  {
+   "d": "2026-12-21",
+   "pu": 0.1461,
+   "store": "Meijer"
   }
  ],
  "Disinfecting wipes": [
@@ -2215,6 +2265,11 @@
   },
   {
    "d": "2026-12-20",
+   "pu": 0.0532,
+   "store": "Menards"
+  },
+  {
+   "d": "2026-12-21",
    "pu": 0.0532,
    "store": "Menards"
   }
@@ -2516,6 +2571,11 @@
    "d": "2026-12-20",
    "pu": 1.99,
    "store": "Giant Eagle"
+  },
+  {
+   "d": "2026-12-21",
+   "pu": 1.99,
+   "store": "Giant Eagle"
   }
  ],
  "Frozen berries": [],
@@ -2664,6 +2724,11 @@
   },
   {
    "d": "2026-12-20",
+   "pu": 9.0,
+   "store": "Marc's"
+  },
+  {
+   "d": "2026-12-21",
    "pu": 9.0,
    "store": "Marc's"
   }
