@@ -2,6 +2,82 @@
   "_how_to_edit": "Reference data for the site: where to buy each kind of thing, rebates with end dates, the yearly sales calendar, big-buy watch list and store coupon rules. Sources: Better Deals project (outdoor-firearms-deals.md, master-deal-plan.md, store-directory.md) and workbook tabs (Yearly sales, Outdoor & firearms, Gear & Black Friday, Stores), Nov 2026. Calendar dates are typical patterns: confirm each year.",
   "where_to_buy": [
     {
+      "name": "Deal tools (find it, check it, save on it)",
+      "keywords": [
+        "deal tools",
+        "deal sites",
+        "coupon code",
+        "promo code",
+        "price history",
+        "price tracker",
+        "price drop",
+        "amazon",
+        "lookalike",
+        "look-alike",
+        "dupe",
+        "overstock",
+        "manufacturer"
+      ],
+      "tip": "Before buying: 1) see if a store near you has it on sale, 2) check that the price is really low, 3) look for a code or cash back.",
+      "stores": [
+        {
+          "name": "Flipp",
+          "url": "https://flipp.com",
+          "best_for": "Start here: search every weekly ad near you at once"
+        },
+        {
+          "name": "Slickdeals",
+          "url": "https://slickdeals.net",
+          "best_for": "Online deals posted and voted on by shoppers; set alerts for an item"
+        },
+        {
+          "name": "CamelCamelCamel",
+          "url": "https://camelcamelcamel.com",
+          "best_for": "Amazon price history; emails you when an item hits your price"
+        },
+        {
+          "name": "RetailMeNot",
+          "url": "https://www.retailmenot.com",
+          "best_for": "Promo codes; an unlisted code can cancel your cash back"
+        },
+        {
+          "name": "Keepa",
+          "url": "https://keepa.com",
+          "best_for": "Amazon price history charts and price-drop alerts"
+        },
+        {
+          "name": "Krazy Coupon Lady",
+          "url": "https://thekrazycouponlady.com",
+          "best_for": "Drugstore and grocery coupon deals, step by step"
+        },
+        {
+          "name": "Hip2Save",
+          "url": "https://hip2save.com",
+          "best_for": "Daily store deals, coupons and freebies"
+        },
+        {
+          "name": "Dupe.com",
+          "url": "https://dupe.com",
+          "best_for": "Cheaper look-alikes for furniture and decor; paste a link or photo"
+        },
+        {
+          "name": "Amazon Resale",
+          "url": "https://www.amazon.com/Warehouse-Deals/b?node=10158976011",
+          "best_for": "Used and open-box items; check the condition note"
+        },
+        {
+          "name": "Amazon Outlet",
+          "url": "https://www.amazon.com/outlet",
+          "best_for": "Overstock, sold new"
+        },
+        {
+          "name": "ImportYeti",
+          "url": "https://www.importyeti.com",
+          "best_for": "See which factories ship to a brand (US sea shipments only); many sell only in bulk"
+        }
+      ]
+    },
+    {
       "name": "Brand stores (buy direct)",
       "keywords": [
         "adidas",
