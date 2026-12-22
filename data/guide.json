@@ -814,7 +814,11 @@
         "appliance",
         "mattress",
         "shelf",
-        "building materials"
+        "building materials",
+        "cabinet",
+        "flooring",
+        "lumber",
+        "light fixture"
       ],
       "tip": "Try OSU Surplus and the bin stores before buying new. Mattresses and appliances: Memorial Day, Labor Day, Black Friday.",
       "stores": [
@@ -822,6 +826,11 @@
           "name": "OSU Surplus (2650 Kenny Rd)",
           "url": "https://surplus.osu.edu",
           "best_for": "Desks, chairs, whiteboards; 3rd Tuesday sale, cards only"
+        },
+        {
+          "name": "Habitat for Humanity ReStore",
+          "url": "https://www.habitatmidohio.org/restore/contact-the-store.html",
+          "best_for": "Used and surplus furniture, building materials; 3140 Westerville Rd and 5419 Roberts Rd (Hilliard), Mon-Sat 9-5. Stock changes, no weekly ad"
         },
         {
           "name": "Belk",
@@ -837,11 +846,6 @@
           "name": "Ollie's Bargain Outlet",
           "url": "https://www.ollies.us",
           "best_for": "Overstock household, tools, books"
-        },
-        {
-          "name": "Habitat for Humanity ReStore",
-          "url": "https://www.habitat.org/restores",
-          "best_for": "Building materials, furniture"
         },
         {
           "name": "Liquidation bin stores",
