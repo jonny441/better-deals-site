@@ -189,6 +189,11 @@
    "d": "2026-12-27",
    "pu": 0.1667,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-28",
+   "pu": 0.1667,
+   "store": "CVS Pharmacy"
   }
  ],
  "Mouthwash": [
@@ -416,6 +421,11 @@
   },
   {
    "d": "2026-12-27",
+   "pu": 0.6567,
+   "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-28",
    "pu": 0.6567,
    "store": "CVS Pharmacy"
   }
@@ -685,6 +695,11 @@
    "d": "2026-12-27",
    "pu": 0.2646,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-28",
+   "pu": 0.2646,
+   "store": "CVS Pharmacy"
   }
  ],
  "Conditioner": [
@@ -877,6 +892,11 @@
    "d": "2026-12-27",
    "pu": 0.2646,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-28",
+   "pu": 0.2646,
+   "store": "CVS Pharmacy"
   }
  ],
  "Body wash": [
@@ -1047,6 +1067,11 @@
   },
   {
    "d": "2026-12-27",
+   "pu": 0.3918,
+   "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-28",
    "pu": 0.3918,
    "store": "CVS Pharmacy"
   }
@@ -1430,6 +1455,11 @@
    "d": "2026-12-27",
    "pu": 0.4967,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-28",
+   "pu": 0.4967,
+   "store": "CVS Pharmacy"
   }
  ],
  "Laundry detergent": [
@@ -1622,6 +1652,11 @@
    "d": "2026-12-27",
    "pu": 0.0167,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-28",
+   "pu": 0.0167,
+   "store": "Dollar General"
   }
  ],
  "Paper towels": [
@@ -1794,6 +1829,11 @@
    "d": "2026-12-27",
    "pu": 0.4983,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-28",
+   "pu": 0.4983,
+   "store": "CVS Pharmacy"
   }
  ],
  "Toilet paper": [
@@ -1831,6 +1871,11 @@
    "d": "2026-12-20",
    "pu": 0.5206,
    "store": "Office Depot OfficeMax"
+  },
+  {
+   "d": "2026-12-28",
+   "pu": 0.875,
+   "store": "HomeBuys"
   }
  ],
  "Dish soap": [
@@ -1931,6 +1976,11 @@
   },
   {
    "d": "2026-12-27",
+   "pu": 0.1871,
+   "store": "Menards"
+  },
+  {
+   "d": "2026-12-28",
    "pu": 0.1871,
    "store": "Menards"
   }
@@ -2125,6 +2175,11 @@
    "d": "2026-12-27",
    "pu": 0.1429,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-28",
+   "pu": 0.1429,
+   "store": "Dollar General"
   }
  ],
  "Face sunscreen": [],
@@ -2281,6 +2336,11 @@
   },
   {
    "d": "2026-12-27",
+   "pu": 0.1656,
+   "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-28",
    "pu": 0.1656,
    "store": "CVS Pharmacy"
   }
@@ -2468,6 +2528,11 @@
   },
   {
    "d": "2026-12-27",
+   "pu": 0.0312,
+   "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-28",
    "pu": 0.0312,
    "store": "Dollar General"
   }
@@ -2979,6 +3044,11 @@
   },
   {
    "d": "2026-12-27",
+   "pu": 1.99,
+   "store": "Fresh Thyme Market"
+  },
+  {
+   "d": "2026-12-28",
    "pu": 1.99,
    "store": "Fresh Thyme Market"
   }
