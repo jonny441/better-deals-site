@@ -204,6 +204,11 @@
    "d": "2026-12-30",
    "pu": 0.1667,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 0.1667,
+   "store": "CVS Pharmacy"
   }
  ],
  "Mouthwash": [
@@ -446,6 +451,11 @@
   },
   {
    "d": "2026-12-30",
+   "pu": 0.5,
+   "store": "Giant Eagle"
+  },
+  {
+   "d": "2026-12-31",
    "pu": 0.5,
    "store": "Giant Eagle"
   }
@@ -730,6 +740,11 @@
    "d": "2026-12-30",
    "pu": 0.2646,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 0.1319,
+   "store": "CVS Pharmacy"
   }
  ],
  "Conditioner": [
@@ -937,6 +952,11 @@
    "d": "2026-12-30",
    "pu": 0.2646,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 0.1319,
+   "store": "CVS Pharmacy"
   }
  ],
  "Body wash": [
@@ -1122,6 +1142,11 @@
   },
   {
    "d": "2026-12-30",
+   "pu": 0.3918,
+   "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-31",
    "pu": 0.3918,
    "store": "CVS Pharmacy"
   }
@@ -1520,6 +1545,11 @@
    "d": "2026-12-30",
    "pu": 0.4967,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 0.4967,
+   "store": "CVS Pharmacy"
   }
  ],
  "Laundry detergent": [
@@ -1727,6 +1757,11 @@
    "d": "2026-12-30",
    "pu": 0.0167,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 0.0167,
+   "store": "Dollar General"
   }
  ],
  "Paper towels": [
@@ -1914,6 +1949,11 @@
    "d": "2026-12-30",
    "pu": 0.4983,
    "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 0.4983,
+   "store": "CVS Pharmacy"
   }
  ],
  "Toilet paper": [
@@ -1964,6 +2004,11 @@
   },
   {
    "d": "2026-12-30",
+   "pu": 0.875,
+   "store": "HomeBuys"
+  },
+  {
+   "d": "2026-12-31",
    "pu": 0.875,
    "store": "HomeBuys"
   }
@@ -2081,6 +2126,11 @@
   },
   {
    "d": "2026-12-30",
+   "pu": 0.1871,
+   "store": "Menards"
+  },
+  {
+   "d": "2026-12-31",
    "pu": 0.1871,
    "store": "Menards"
   }
@@ -2290,6 +2340,11 @@
    "d": "2026-12-30",
    "pu": 0.1429,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 0.1196,
+   "store": "Menards"
   }
  ],
  "Face sunscreen": [],
@@ -2461,6 +2516,11 @@
   },
   {
    "d": "2026-12-30",
+   "pu": 0.1656,
+   "store": "CVS Pharmacy"
+  },
+  {
+   "d": "2026-12-31",
    "pu": 0.1656,
    "store": "CVS Pharmacy"
   }
@@ -2665,6 +2725,11 @@
    "d": "2026-12-30",
    "pu": 0.0312,
    "store": "Dollar General"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 0.0312,
+   "store": "Dollar General"
   }
  ],
  "Disinfecting wipes": [
@@ -2842,6 +2907,11 @@
    "d": "2026-12-25",
    "pu": 0.0532,
    "store": "Menards"
+  },
+  {
+   "d": "2026-12-31",
+   "pu": 3.66,
+   "store": "Home Depot"
   }
  ],
  "Creatine": [],
@@ -2997,6 +3067,11 @@
   },
   {
    "d": "2026-12-30",
+   "pu": 1.5267,
+   "store": "Kroger"
+  },
+  {
+   "d": "2026-12-31",
    "pu": 1.5267,
    "store": "Kroger"
   }
@@ -3199,6 +3274,11 @@
   },
   {
    "d": "2026-12-30",
+   "pu": 1.99,
+   "store": "Fresh Thyme Market"
+  },
+  {
+   "d": "2026-12-31",
    "pu": 1.99,
    "store": "Fresh Thyme Market"
   }
